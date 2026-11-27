@@ -153,4 +153,22 @@ export const projectsData = [
     demoUrl: null,
     codeUrl: "https://github.com/Martin-Birchenz/chatbot",
   },
+  {
+    id: 9,
+    title: "BT Consultoría — Sistema de Costos y Gestión",
+    subtitle: "Gestión Productiva y Análisis de Costos para PyMEs",
+    status: "development",
+    description:
+      "Sistema orientado a PyMEs productivas por lotes o fabricación desarrollado junto a mi socio contador, con estética de gestión de escritorio, centros de costos, relaciones técnicas (BOM), órdenes de producción, consumos reales y reportes/gráficos.",
+    tech: [
+      "Node.js",
+      "Express",
+      "MySQL",
+      "Zod",
+      "React",
+      "Arquitectura en Capas",
+    ],
+    demoUrl: null,
+    codeUrl: "https://github.com/Martin-Birchenz",
+  },
 ];
