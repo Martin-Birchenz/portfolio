@@ -1,6 +1,8 @@
+import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 import { personalInfo, skillsData, projectsData } from "./data/portfolioData";
+import LegalPage from "./pages/LegalPage";
 
-function App() {
+function PortfolioHome() {
   return (
     <div className="bg-dark text-light min-vh-100 d-flex flex-column">
       <nav className="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary sticky-top py-3">
@@ -225,7 +227,7 @@ function App() {
               {personalInfo.email}
             </a>
             <a
-              href={`https://wa.me/5493435611122`}
+              href={`https://wa.me/${personalInfo.phone.replace(/\D/g, "")}`}
               target="_blank"
               rel="noreferrer"
               className="btn btn-outline-light px-4 py-2 btn-hover-effect font-mono"
@@ -257,14 +259,49 @@ function App() {
       </section>
 
       <footer className="mt-auto py-3 bg-black border-top border-secondary text-center">
-        <div className="container">
+        <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
           <span className="text-secondary small font-mono">
             © {new Date().getFullYear()} {personalInfo.name}
           </span>
+          <div className="d-flex flex-wrap justify-content-center gap-3 small font-mono">
+            <Link
+              to="/privacy-policy"
+              className="text-secondary text-decoration-none"
+            >
+              Política de privacidad
+            </Link>
+            <Link
+              to="/terms-of-service"
+              className="text-secondary text-decoration-none"
+            >
+              Condiciones del servicio
+            </Link>
+            <Link
+              to="/data-deletion"
+              className="text-secondary text-decoration-none"
+            >
+              Eliminación de datos
+            </Link>
+          </div>
         </div>
       </footer>
     </div>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<PortfolioHome />} />
+        <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
+        <Route path="/terms-of-service" element={<LegalPage type="terms" />} />
+        <Route
+          path="/data-deletion"
+          element={<LegalPage type="data-deletion" />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
