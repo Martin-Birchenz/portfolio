@@ -1,65 +1,63 @@
 import { Link } from "react-router-dom";
 import { personalInfo } from "../data/portfolioData";
 
-const LEGAL_CONTENT = {
+const LEGAL_PAGES = {
   privacy: {
     title: "Política de Privacidad",
-    subtitle: "Tratamiento de datos y privacidad en aplicaciones y servicios",
-    sections: [
+    subtitle:
+      "Información sobre el tratamiento de datos en mbsoftware.com.ar y aplicaciones vinculadas",
+    blocks: [
       {
-        heading: "1. Responsable del tratamiento",
-        body: `Este sitio y las aplicaciones asociadas son operados por ${personalInfo.name} (${personalInfo.location}). Contacto: ${personalInfo.email}.`,
+        heading: "1. Responsable",
+        text: `Este sitio y las aplicaciones asociadas son operados por ${personalInfo.name} (${personalInfo.location}). Correo de contacto: ${personalInfo.email}.`,
       },
       {
-        heading: "2. Datos que se procesan",
-        body: "Cuando interactuás con nuestros sistemas, formularios o canales automatizados de atención, se procesan únicamente los datos necesarios para brindar el servicio solicitado, responder consultas y mantener la integridad operativa.",
+        heading: "2. Finalidad del procesamiento",
+        text: "Los datos recibidos a través de formularios, integraciones o canales automatizados se utilizan exclusivamente para brindar el servicio solicitado, responder consultas y mantener la operación técnica del sistema.",
       },
       {
-        heading: "3. Uso y resguardo de la información",
-        body: "No vendemos ni comercializamos datos personales a terceros. Aplicamos medidas razonables de seguridad y retención limitada al cumplimiento del servicio o requerimientos legales.",
+        heading: "3. Confidencialidad",
+        text: "No vendemos ni cedemos información personal a terceros con fines comerciales o publicitarios.",
       },
     ],
   },
   terms: {
     title: "Condiciones del Servicio",
-    subtitle: "Términos de uso de la plataforma y aplicaciones vinculadas",
-    sections: [
+    subtitle: "Reglas generales de uso de la plataforma y sus integraciones",
+    blocks: [
       {
-        heading: "1. Aceptación de condiciones",
-        body: "Al acceder o utilizar este sitio y las aplicaciones vinculadas, aceptás estas condiciones de uso y las políticas operativas vigentes.",
+        heading: "1. Uso del servicio",
+        text: "El acceso y uso de este sitio y las aplicaciones conectadas implica la aceptación de estas condiciones y la normativa vigente.",
       },
       {
-        heading: "2. Disponibilidad y uso permitido",
-        body: "Los servicios se proveen según disponibilidad técnica. Queda prohibido el uso indebido, automatización no autorizada, intentos de intrusión o envío de contenido ilícito o abusivo.",
+        heading: "2. Limitaciones y prohibiciones",
+        text: "Queda prohibido utilizar los servicios con fines ilícitos, enviar spam, intentar vulnerar la seguridad o sobrecargar la infraestructura.",
       },
       {
-        heading: "3. Propiedad intelectual",
-        body: `El código, diseño, marcas y contenidos desarrollados por ${personalInfo.name} están protegidos por la normativa aplicable.`,
+        heading: "3. Disponibilidad",
+        text: "Los servicios se ofrecen según disponibilidad técnica, pudiendo realizarse tareas de mantenimiento o actualizaciones sin previo aviso.",
       },
     ],
   },
-  "data-deletion": {
+  deletion: {
     title: "Instrucciones para la Eliminación de Datos",
-    subtitle: "Cómo solicitar la baja o eliminación de tus datos personales",
-    sections: [
+    subtitle:
+      "Procedimiento para solicitar la baja o borrado de datos de usuario",
+    blocks: [
       {
-        heading: "1. Cómo solicitar la eliminación",
-        body: `Podés solicitar la eliminación de tus datos enviando un correo a ${personalInfo.email} con el asunto "Eliminación de datos", indicando tu nombre, correo o identificador utilizado en el servicio.`,
+        heading: "1. Solicitud de eliminación",
+        text: `Si deseás solicitar la eliminación de tus datos asociados a la aplicación o servicio, enviá un correo a ${personalInfo.email} con el asunto "Eliminación de datos de usuario" indicando tu identificador o correo de contacto.`,
       },
       {
-        heading: "2. Plazos y confirmación",
-        body: "Una vez verificada la solicitud, procesamos la eliminación o anonimización de los registros correspondientes dentro de un plazo razonable, salvo aquellos datos que deban conservarse por obligación legal o auditoría.",
-      },
-      {
-        heading: "3. Devolución de llamada (Data Deletion Callback)",
-        body: "Las solicitudes automatizadas desde plataformas integradas (como Meta) pueden notificarse al endpoint de callback configurado en el backend para generar un código de seguimiento.",
+        heading: "2. Plazo de atención",
+        text: "Las solicitudes se atienden a la brevedad dentro de un plazo razonable, eliminando o anonimizando los datos correspondientes salvo obligación legal de conservación.",
       },
     ],
   },
 };
 
-export default function LegalPage({ type = "privacy" }) {
-  const doc = LEGAL_CONTENT[type] || LEGAL_CONTENT.privacy;
+export default function LegalPage({ docKey = "privacy" }) {
+  const doc = LEGAL_PAGES[docKey] || LEGAL_PAGES.privacy;
 
   return (
     <div className="bg-dark text-light min-vh-100 d-flex flex-column">
@@ -72,7 +70,7 @@ export default function LegalPage({ type = "privacy" }) {
             MB<span className="text-primary">.dev</span>
           </Link>
           <Link to="/" className="btn btn-outline-light btn-sm font-mono">
-            ← Volver al portfolio
+            ← Volver al inicio
           </Link>
         </div>
       </nav>
@@ -85,13 +83,13 @@ export default function LegalPage({ type = "privacy" }) {
         <p className="text-secondary mb-4">{doc.subtitle}</p>
 
         <div className="d-flex flex-column gap-4">
-          {doc.sections.map((sec, idx) => (
+          {doc.blocks.map((b, i) => (
             <div
-              key={idx}
+              key={i}
               className="p-4 rounded bg-black border border-secondary"
             >
-              <h2 className="h5 text-primary fw-bold mb-2">{sec.heading}</h2>
-              <p className="text-light mb-0 lh-lg">{sec.body}</p>
+              <h2 className="h5 text-primary fw-bold mb-2">{b.heading}</h2>
+              <p className="text-light mb-0 lh-lg">{b.text}</p>
             </div>
           ))}
         </div>

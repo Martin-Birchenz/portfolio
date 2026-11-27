@@ -294,11 +294,17 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<PortfolioHome />} />
-        <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
-        <Route path="/terms-of-service" element={<LegalPage type="terms" />} />
+        <Route
+          path="/privacy-policy"
+          element={<LegalPage docKey="privacy" />}
+        />
+        <Route
+          path="/terms-of-service"
+          element={<LegalPage docKey="terms" />}
+        />
         <Route
           path="/data-deletion"
-          element={<LegalPage type="data-deletion" />}
+          element={<LegalPage docKey="deletion" />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
