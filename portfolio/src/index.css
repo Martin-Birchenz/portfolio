@@ -1,30 +1,37 @@
-/* Importar tipografía Inter y JetBrains Mono desde Google Fonts */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap");
-
 :root {
-  font-family:
-    "Inter",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    sans-serif;
-  color-scheme: dark;
+  --bg-canvas: #05070c;
+  --bg-surface: #0b0f19;
+  --bg-elevated: #111827;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-accent: rgba(59, 130, 246, 0.45);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-emerald: #10b981;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 }
 
-/* Ocupar el 100% de la pantalla sin bordes en blanco */
-html,
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   padding: 0;
   width: 100%;
   min-height: 100vh;
-  background-color: #0d1117; /* Fondo dark moderno */
-  color: #e6edf3;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
@@ -34,65 +41,246 @@ body {
   padding: 0 !important;
 }
 
-/* Tipografía de código / mono para badges y acentos */
 .font-mono {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono) !important;
 }
 
-/* Suavizado de títulos */
-h1,
-h2,
-h3,
-h4,
-h5 {
-  letter-spacing: -0.025em;
-  font-weight: 700;
+/* Fondo con grilla técnica y luz radial */
+.mb-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(
+      circle at 18% 0%,
+      rgba(59, 130, 246, 0.14) 0%,
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 85% 12%,
+      rgba(16, 185, 129, 0.08) 0%,
+      transparent 40%
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    44px 44px,
+    44px 44px;
 }
 
-/* Transiciones y efectos Hover para el Navbar */
+/* Navbar Glass */
+.mb-navbar {
+  background: rgba(5, 7, 12, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
 .nav-custom-link {
-  color: #8b949e !important;
+  color: var(--text-secondary) !important;
   font-weight: 500;
+  font-size: 0.9rem;
+  padding: 0.45rem 0.85rem !important;
+  border-radius: 8px;
   transition:
     color 0.2s ease,
-    transform 0.2s ease;
-  padding: 0.5rem 0.75rem !important;
+    background-color 0.2s ease;
 }
 
 .nav-custom-link:hover {
-  color: #58a6ff !important; /* Azul eléctrico / react moderno */
-  transform: translateY(-1px);
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 .brand-hover {
-  transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.03em;
+  transition: opacity 0.2s ease;
 }
 
 .brand-hover:hover {
-  transform: scale(1.05);
   opacity: 0.9;
 }
 
-.btn-hover-effect {
-  transition: all 0.2s ease-in-out;
+/* Pill Badge con pulso vivo */
+.mb-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  color: #34d399;
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
-.btn-hover-effect:hover {
+.mb-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: mbPulse 2s infinite;
+}
+
+@keyframes mbPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* Titular con gradiente metálico */
+.mb-hero-title {
+  font-size: clamp(2.35rem, 4.6vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.mb-gradient-text {
+  background: linear-gradient(120deg, #60a5fa 0%, #34d399 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Botones Premium */
+.mb-btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  border-radius: 10px;
+  font-weight: 600;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.mb-btn-primary:hover {
+  color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.25);
+  box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.45);
+  filter: brightness(1.08);
 }
 
-/* Efecto hover suave a las cards de proyectos */
-.project-card {
+.mb-btn-secondary {
+  background: rgba(255, 255, 255, 0.04);
+  color: #f1f5f9;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  font-weight: 600;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.mb-btn-secondary:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+/* Ventana / Consola Interactiva del Hero */
+.mb-terminal-window {
+  background: rgba(11, 15, 25, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(59, 130, 246, 0.12);
+  overflow: hidden;
+}
+
+.mb-terminal-header {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mb-window-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.mb-window-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* Tarjetas de Proyectos y Bento */
+.mb-bento-card {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.75) 0%,
+    rgba(11, 15, 25, 0.92) 100%
+  );
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
   transition:
     transform 0.25s ease,
-    border-color 0.25s ease;
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.project-card:hover {
+.mb-bento-card:hover {
   transform: translateY(-4px);
-  border-color: #58a6ff !important;
+  border-color: var(--border-accent);
+  box-shadow: 0 20px 35px -15px rgba(37, 99, 235, 0.25);
+}
+
+.mb-filter-pill {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 0.42rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.mb-filter-pill:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.mb-filter-pill.active {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+  border-color: rgba(59, 130, 246, 0.5);
+}
+
+.mb-tech-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+.mb-cta-banner {
+  background: linear-gradient(
+    135deg,
+    rgba(30, 58, 138, 0.35) 0%,
+    rgba(11, 15, 25, 0.95) 60%,
+    rgba(6, 78, 59, 0.3) 100%
+  );
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  border-radius: 20px;
 }

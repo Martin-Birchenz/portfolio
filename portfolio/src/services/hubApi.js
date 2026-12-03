@@ -1,0 +1,88 @@
+const API_BASE = (
+  import.meta.env.VITE_HUB_API_URL || "http://localhost:4000/api"
+).replace(/\/$/, "");
+
+export function getStoredToken() {
+  return localStorage.getItem("mb_hub_token");
+}
+
+export function setStoredToken(token) {
+  if (token) {
+    localStorage.setItem("mb_hub_token", token);
+  } else {
+    localStorage.removeItem("mb_hub_token");
+  }
+}
+
+async function request(path, options = {}) {
+  const token = getStoredToken();
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {}),
+  };
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || data.ok === false) {
+    if (response.status === 401) {
+      setStoredToken(null);
+    }
+    throw new Error(data.error || `Error HTTP ${response.status}`);
+  }
+
+  return data;
+}
+
+export const hubApi = {
+  // Auth
+  login: (email, password) =>
+    request("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  me: () => request("/auth/me"),
+
+  // Verticales y Simulador
+  getVerticales: () => request("/verticales"),
+  updateVertical: (id, payload) =>
+    request(`/verticales/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+
+  // CRM B2B
+  getProspectos: () => request("/prospectos"),
+  createProspecto: (payload) =>
+    request("/prospectos", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateProspecto: (id, payload) =>
+    request(`/prospectos/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deleteProspecto: (id) =>
+    request(`/prospectos/${id}`, {
+      method: "DELETE",
+    }),
+
+  // Bots & Tenants (mb-chatbot-motor)
+  getTenants: () => request("/bots/tenants"),
+  vincularTenant: (payload) =>
+    request("/bots/vincular", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  cambiarEstadoTenant: (payload) =>
+    request("/bots/estado", {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+};
