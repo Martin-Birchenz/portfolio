@@ -284,3 +284,32 @@ body {
   border: 1px solid rgba(96, 165, 250, 0.28);
   border-radius: 20px;
 }
+
+/* Mejora de contraste para textos secundarios y enlaces en fondo oscuro */
+.mb-canvas .text-secondary,
+footer .text-secondary {
+  color: #cbd5e1 !important; /* Gris hielo claro, excelente lectura sobre fondo oscuro */
+}
+
+.mb-footer-link {
+  color: #cbd5e1 !important;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.mb-footer-link:hover {
+  color: #60a5fa !important;
+  text-decoration: underline;
+}
+
+.mb-operator-link {
+  color: #60a5fa !important;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.mb-operator-link:hover {
+  color: #93c5fd !important;
+  text-decoration: underline;
+}

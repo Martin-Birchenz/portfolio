@@ -85,4 +85,30 @@ export const hubApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+
+  // Finanzas Personales & Independencia
+  getFinanzas: () => request("/finanzas"),
+  createPresupuestoItem: (payload) =>
+    request("/finanzas/presupuesto", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updatePresupuestoItem: (id, payload) =>
+    request(`/finanzas/presupuesto/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }),
+  deletePresupuestoItem: (id) =>
+    request(`/finanzas/presupuesto/${id}`, {
+      method: "DELETE",
+    }),
+  createMovimiento: (payload) =>
+    request("/finanzas/movimientos", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  deleteMovimiento: (id) =>
+    request(`/finanzas/movimientos/${id}`, {
+      method: "DELETE",
+    }),
 };

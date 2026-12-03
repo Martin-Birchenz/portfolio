@@ -12,12 +12,12 @@ const formatARS = (num) =>
   }).format(Number(num || 0));
 
 const ESTADOS_PROSPECTO = [
-  { value: "CONTACTADO", label: "Contactado", badge: "secondary" },
-  { value: "RESPUESTA", label: "Respondió", badge: "info" },
-  { value: "DEMO_AGENDADA", label: "Demo Agendada", badge: "primary" },
-  { value: "PROPUESTA_ENVIADA", label: "Propuesta Enviada", badge: "warning" },
-  { value: "CERRADO_GANADO", label: "Cerrado Ganado", badge: "success" },
-  { value: "DESCARTADO", label: "Descartado", badge: "danger" },
+  { value: "CONTACTADO", label: "Contactado" },
+  { value: "RESPUESTA", label: "Respondió" },
+  { value: "DEMO_AGENDADA", label: "Demo Agendada" },
+  { value: "PROPUESTA_ENVIADA", label: "Propuesta Enviada" },
+  { value: "CERRADO_GANADO", label: "Cerrado Ganado" },
+  { value: "DESCARTADO", label: "Descartado" },
 ];
 
 const RUBROS_BOT = [
@@ -28,6 +28,19 @@ const RUBROS_BOT = [
   { value: "mayorista", label: "Distribuidoras (mayorista)" },
   { value: "agro", label: "Agro Gestión (agro)" },
   { value: "general", label: "General / Consultas (general)" },
+];
+
+const CATEGORIAS_FINANZAS = [
+  "Software & Dev",
+  "Deporte & Salud",
+  "Ocio & Social",
+  "Educación",
+  "Auto Propio",
+  "Vivienda & Servicios",
+  "Alimentación & Mascotas",
+  "Cuidado Personal",
+  "Cobro SaaS / Cliente",
+  "Otros",
 ];
 
 export default function PanelPage() {
@@ -41,13 +54,17 @@ export default function PanelPage() {
   const [prospectos, setProspectos] = useState([]);
   const [tenants, setTenants] = useState([]);
   const [tenantsError, setTenantsError] = useState("");
+  const [presupuesto, setPresupuesto] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
 
   // Filtros CRM
   const [filtroEstado, setFiltroEstado] = useState("TODOS");
   const [filtroVertical, setFiltroVertical] = useState("TODAS");
 
-  // Formulario nuevo prospecto
+  // Formularios
   const todayISO = new Date().toISOString().slice(0, 10);
+  const currentMonthISO = todayISO.slice(0, 7);
+
   const [nuevoProspecto, setNuevoProspecto] = useState({
     fecha_contacto: todayISO,
     vertical_codigo: "sportcore",
@@ -60,7 +77,6 @@ export default function PanelPage() {
     fecha_seguimiento: "",
   });
 
-  // Formulario nuevo tenant / bot
   const [nuevoTenant, setNuevoTenant] = useState({
     rubro: "sportcore",
     empresaId: "",
@@ -68,6 +84,25 @@ export default function PanelPage() {
     phoneNumberId: "",
     wabaId: "",
     accessToken: "",
+  });
+
+  const [nuevoPresupuestoItem, setNuevoPresupuestoItem] = useState({
+    categoria: "Deporte & Salud",
+    concepto: "",
+    pagador: "YO",
+    monto_mensual: "",
+    medio_pago: "Mercado Pago",
+    notas: "",
+  });
+
+  const [nuevoMovimiento, setNuevoMovimiento] = useState({
+    fecha: todayISO,
+    tipo: "GASTO",
+    categoria: "Ocio & Social",
+    descripcion: "",
+    monto: "",
+    medio_pago: "Mercado Pago",
+    pagador: "YO",
   });
 
   function showToast(type, text) {
@@ -78,12 +113,15 @@ export default function PanelPage() {
   async function cargarTodo() {
     setLoading(true);
     try {
-      const [vRes, pRes] = await Promise.all([
+      const [vRes, pRes, fRes] = await Promise.all([
         hubApi.getVerticales(),
         hubApi.getProspectos(),
+        hubApi.getFinanzas(),
       ]);
       setVerticales(vRes.verticales || []);
       setProspectos(pRes.prospectos || []);
+      setPresupuesto(fRes.presupuesto || []);
+      setMovimientos(fRes.movimientos || []);
     } catch (err) {
       showToast("danger", err.message);
     }
@@ -277,6 +315,135 @@ export default function PanelPage() {
     }
   }
 
+  // --- HANDLERS FINANZAS & INDEPENDENCIA ---
+  const resumenFinanzas = useMemo(() => {
+    const activos = presupuesto.filter((i) => Number(i.activo) === 1);
+    const totalYo = activos
+      .filter((i) => i.pagador === "YO")
+      .reduce((acc, i) => acc + Number(i.monto_mensual || 0), 0);
+    const totalPapa = activos
+      .filter((i) => i.pagador === "PAPA")
+      .reduce((acc, i) => acc + Number(i.monto_mensual || 0), 0);
+    const totalAlquiler = activos
+      .filter((i) => i.pagador === "FUTURO_ALQUILER")
+      .reduce((acc, i) => acc + Number(i.monto_mensual || 0), 0);
+
+    const independenciaCasa = totalYo + totalPapa;
+    const independenciaMudado = independenciaCasa + totalAlquiler;
+
+    const movMes = movimientos.filter(
+      (m) => String(m.fecha).slice(0, 7) === currentMonthISO,
+    );
+    const ingresosMes = movMes
+      .filter((m) => m.tipo === "INGRESO")
+      .reduce((acc, m) => acc + Number(m.monto || 0), 0);
+    const gastosMesYo = movMes
+      .filter((m) => m.tipo === "GASTO" && m.pagador === "YO")
+      .reduce((acc, m) => acc + Number(m.monto || 0), 0);
+
+    const baseIngresoComparacion = Math.max(mrrRealActual, ingresosMes);
+    const pctAutonomiaPropia =
+      totalYo > 0
+        ? Math.min(100, Math.round((baseIngresoComparacion / totalYo) * 100))
+        : 100;
+    const pctIndependenciaTotal =
+      independenciaCasa > 0
+        ? Math.min(
+            100,
+            Math.round((baseIngresoComparacion / independenciaCasa) * 100),
+          )
+        : 0;
+
+    return {
+      totalYo,
+      totalPapa,
+      totalAlquiler,
+      independenciaCasa,
+      independenciaMudado,
+      ingresosMes,
+      gastosMesYo,
+      pctAutonomiaPropia,
+      pctIndependenciaTotal,
+    };
+  }, [presupuesto, movimientos, currentMonthISO, mrrRealActual]);
+
+  async function handleCrearPresupuestoItem(e) {
+    e.preventDefault();
+    try {
+      const res = await hubApi.createPresupuestoItem({
+        ...nuevoPresupuestoItem,
+        monto_mensual: Number(nuevoPresupuestoItem.monto_mensual),
+      });
+      setPresupuesto((prev) => [...prev, res.item]);
+      setNuevoPresupuestoItem({
+        categoria: nuevoPresupuestoItem.categoria,
+        concepto: "",
+        pagador: nuevoPresupuestoItem.pagador,
+        monto_mensual: "",
+        medio_pago: "Mercado Pago",
+        notas: "",
+      });
+      showToast("success", "Ítem agregado a la estructura mensual");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
+  async function handleUpdatePresupuestoItem(id, patch) {
+    try {
+      const res = await hubApi.updatePresupuestoItem(id, patch);
+      setPresupuesto((prev) => prev.map((i) => (i.id === id ? res.item : i)));
+      showToast("success", "Presupuesto actualizado");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
+  async function handleDeletePresupuestoItem(id) {
+    if (!window.confirm("¿Eliminar este concepto de tu estructura mensual?"))
+      return;
+    try {
+      await hubApi.deletePresupuestoItem(id);
+      setPresupuesto((prev) => prev.filter((i) => i.id !== id));
+      showToast("success", "Concepto eliminado");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
+  async function handleCrearMovimiento(e) {
+    e.preventDefault();
+    try {
+      const res = await hubApi.createMovimiento({
+        ...nuevoMovimiento,
+        monto: Number(nuevoMovimiento.monto),
+      });
+      setMovimientos((prev) => [res.movimiento, ...prev]);
+      setNuevoMovimiento({
+        fecha: todayISO,
+        tipo: nuevoMovimiento.tipo,
+        categoria: nuevoMovimiento.categoria,
+        descripcion: "",
+        monto: "",
+        medio_pago: nuevoMovimiento.medio_pago,
+        pagador: nuevoMovimiento.pagador,
+      });
+      showToast("success", "Movimiento registrado");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
+  async function handleDeleteMovimiento(id) {
+    try {
+      await hubApi.deleteMovimiento(id);
+      setMovimientos((prev) => prev.filter((m) => m.id !== id));
+      showToast("success", "Movimiento borrado");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
   return (
     <div className="bg-dark text-light min-vh-100 d-flex flex-column">
       {/* TOPBAR */}
@@ -380,6 +547,18 @@ export default function PanelPage() {
               5. Playbook & SLA
             </button>
           </li>
+          <li className="nav-item">
+            <button
+              className={`nav-link font-mono small ${
+                activeTab === "finanzas"
+                  ? "active"
+                  : "text-light bg-black border border-secondary"
+              }`}
+              onClick={() => setActiveTab("finanzas")}
+            >
+              6. Finanzas & Independencia
+            </button>
+          </li>
         </ul>
 
         {loading ? (
@@ -388,9 +567,7 @@ export default function PanelPage() {
           </div>
         ) : (
           <>
-            {/* ========================================================= */}
-            {/* TAB 1: TABLERO DE PRODUCCIÓN & VERTICALES                 */}
-            {/* ========================================================= */}
+            {/* TAB 1: TABLERO & VERTICALES */}
             {activeTab === "verticales" && (
               <div className="d-flex flex-column gap-4">
                 <div className="row g-3">
@@ -471,7 +648,6 @@ export default function PanelPage() {
                           </select>
                         </div>
 
-                        {/* Tarifario */}
                         <div className="table-responsive my-2">
                           <table className="table table-dark table-sm table-bordered border-secondary mb-0 small font-mono">
                             <thead>
@@ -507,7 +683,6 @@ export default function PanelPage() {
                           </table>
                         </div>
 
-                        {/* Activos comerciales & clientes */}
                         <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-2 pt-2 border-top border-secondary">
                           <div className="d-flex align-items-center gap-2">
                             <span className="small text-secondary font-mono">
@@ -573,7 +748,6 @@ export default function PanelPage() {
                           </div>
                         </div>
 
-                        {/* Próximo hito */}
                         <div className="mt-3">
                           <label className="small text-secondary font-mono mb-1">
                             Próximo hito técnico / comercial:
@@ -598,9 +772,7 @@ export default function PanelPage() {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* TAB 2: SIMULADOR DE PRICING Y PROYECCIÓN DE INGRESOS      */}
-            {/* ========================================================= */}
+            {/* TAB 2: SIMULADOR MRR */}
             {activeTab === "simulador" && (
               <div className="d-flex flex-column gap-4">
                 <div className="row g-3">
@@ -777,9 +949,7 @@ export default function PanelPage() {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* TAB 3: CRM DE PROSPECCIÓN B2B (5 CONTACTOS/DÍA)           */}
-            {/* ========================================================= */}
+            {/* TAB 3: CRM PROSPECCIÓN B2B */}
             {activeTab === "crm" && (
               <div className="d-flex flex-column gap-4">
                 <div className="card bg-black border-secondary p-3">
@@ -947,7 +1117,6 @@ export default function PanelPage() {
                   </form>
                 </div>
 
-                {/* Filtros y Tabla CRM */}
                 <div className="card bg-black border-secondary p-3">
                   <div className="d-flex flex-wrap gap-2 mb-3">
                     <select
@@ -1067,9 +1236,7 @@ export default function PanelPage() {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* TAB 4: GESTIÓN DE BOTS & TENANTS (mb-chatbot-motor)       */}
-            {/* ========================================================= */}
+            {/* TAB 4: BOTS & TENANTS */}
             {activeTab === "bots" && (
               <div className="d-flex flex-column gap-4">
                 <div className="alert alert-info bg-black border-info text-light small mb-0">
@@ -1086,7 +1253,6 @@ export default function PanelPage() {
                   </div>
                 )}
 
-                {/* Formulario vincular tenant */}
                 <div className="card bg-black border-secondary p-3">
                   <h5 className="fw-bold mb-3">
                     Vincular / Dar de Alta Tenant WhatsApp
@@ -1194,7 +1360,6 @@ export default function PanelPage() {
                   </form>
                 </div>
 
-                {/* Tabla de Tenants */}
                 <div className="card bg-black border-secondary p-3">
                   <h5 className="fw-bold mb-3">
                     Tenants Configurados en mb-chatbot-motor
@@ -1272,9 +1437,7 @@ export default function PanelPage() {
               </div>
             )}
 
-            {/* ========================================================= */}
-            {/* TAB 5: PLAYBOOK COMERCIAL, OBJECIONES & CLÁUSULAS SLA     */}
-            {/* ========================================================= */}
+            {/* TAB 5: PLAYBOOK & SLA */}
             {activeTab === "playbook" && (
               <div className="row g-4">
                 <div className="col-lg-6">
@@ -1342,6 +1505,437 @@ export default function PanelPage() {
                         </div>
                       ))}
                     </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ========================================================= */}
+            {/* TAB 6: FINANZAS PERSONALES & SIMULADOR DE INDEPENDENCIA   */}
+            {/* ========================================================= */}
+            {activeTab === "finanzas" && (
+              <div className="d-flex flex-column gap-4">
+                {/* Tarjetas de Diagnóstico de Independencia */}
+                <div className="row g-3">
+                  <div className="col-md-3">
+                    <div className="p-3 rounded bg-black border border-secondary h-100">
+                      <div className="text-secondary small font-mono">
+                        Mis Gastos Mensuales
+                      </div>
+                      <div className="fs-4 fw-bold text-info">
+                        {formatARS(resumenFinanzas.totalYo)}
+                      </div>
+                      <div className="text-secondary small font-mono mt-1">
+                        Autonomía propia: {resumenFinanzas.pctAutonomiaPropia}%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-3">
+                    <div className="p-3 rounded bg-black border border-secondary h-100">
+                      <div className="text-secondary small font-mono">
+                        Cubierto Hoy por Papá
+                      </div>
+                      <div className="fs-4 fw-bold text-warning">
+                        {formatARS(resumenFinanzas.totalPapa)}
+                      </div>
+                      <div className="text-secondary small font-mono mt-1">
+                        Auto, Facu, OSPE, Casa, Mascotas
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-3">
+                    <div className="p-3 rounded bg-black border border-primary h-100">
+                      <div className="text-primary small font-mono">
+                        Meta Independencia (En Casa)
+                      </div>
+                      <div className="fs-4 fw-bold text-white">
+                        {formatARS(resumenFinanzas.independenciaCasa)}
+                      </div>
+                      <div className="progress mt-2" style={{ height: "6px" }}>
+                        <div
+                          className="progress-bar bg-success"
+                          style={{
+                            width: `${resumenFinanzas.pctIndependenciaTotal}%`,
+                          }}
+                        ></div>
+                      </div>
+                      <div className="text-success small font-mono mt-1">
+                        Cobertura SaaS actual:{" "}
+                        {resumenFinanzas.pctIndependenciaTotal}%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="col-md-3">
+                    <div className="p-3 rounded bg-black border border-secondary h-100">
+                      <div className="text-secondary small font-mono">
+                        Meta Emancipación (+Alquiler)
+                      </div>
+                      <div className="fs-4 fw-bold text-success">
+                        {formatARS(resumenFinanzas.independenciaMudado)}
+                      </div>
+                      <div className="text-secondary small font-mono mt-1">
+                        Caja Mes ({currentMonthISO}): +
+                        {formatARS(resumenFinanzas.ingresosMes)} / -
+                        {formatARS(resumenFinanzas.gastosMesYo)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Registro Rápido de Movimiento Diario (Mercado Pago / Santander) */}
+                <div className="card bg-black border-secondary p-3">
+                  <h5 className="fw-bold mb-3">
+                    Registrar Movimiento Diario (Mercado Pago / Santander /
+                    Efectivo)
+                  </h5>
+                  <form onSubmit={handleCrearMovimiento} className="row g-2">
+                    <div className="col-md-2">
+                      <input
+                        type="date"
+                        className="form-control form-control-sm bg-dark text-light border-secondary"
+                        value={nuevoMovimiento.fecha}
+                        onChange={(e) =>
+                          setNuevoMovimiento({
+                            ...nuevoMovimiento,
+                            fecha: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="col-md-1">
+                      <select
+                        className="form-select form-select-sm bg-dark text-light border-secondary font-mono"
+                        value={nuevoMovimiento.tipo}
+                        onChange={(e) =>
+                          setNuevoMovimiento({
+                            ...nuevoMovimiento,
+                            tipo: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="GASTO">Gasto</option>
+                        <option value="INGRESO">Ingreso</option>
+                      </select>
+                    </div>
+                    <div className="col-md-2">
+                      <select
+                        className="form-select form-select-sm bg-dark text-light border-secondary"
+                        value={nuevoMovimiento.categoria}
+                        onChange={(e) =>
+                          setNuevoMovimiento({
+                            ...nuevoMovimiento,
+                            categoria: e.target.value,
+                          })
+                        }
+                      >
+                        {CATEGORIAS_FINANZAS.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <input
+                        type="text"
+                        placeholder="Detalle (ej. Creatina, Salida, Abono Club) *"
+                        className="form-control form-control-sm bg-dark text-light border-secondary"
+                        value={nuevoMovimiento.descripcion}
+                        onChange={(e) =>
+                          setNuevoMovimiento({
+                            ...nuevoMovimiento,
+                            descripcion: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="col-md-2">
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="Monto ARS *"
+                        className="form-control form-control-sm bg-dark text-light border-secondary"
+                        value={nuevoMovimiento.monto}
+                        onChange={(e) =>
+                          setNuevoMovimiento({
+                            ...nuevoMovimiento,
+                            monto: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="col-md-1">
+                      <select
+                        className="form-select form-select-sm bg-dark text-light border-secondary font-mono"
+                        value={nuevoMovimiento.medio_pago}
+                        onChange={(e) =>
+                          setNuevoMovimiento({
+                            ...nuevoMovimiento,
+                            medio_pago: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="Mercado Pago">MP</option>
+                        <option value="Santander">Santander</option>
+                        <option value="Efectivo">Efectivo</option>
+                      </select>
+                    </div>
+                    <div className="col-md-1">
+                      <button
+                        type="submit"
+                        className="btn btn-primary btn-sm w-100 fw-semibold"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </form>
+
+                  {/* Últimos movimientos */}
+                  {movimientos.length > 0 && (
+                    <div className="table-responsive mt-3">
+                      <table className="table table-dark table-sm table-hover align-middle small font-mono mb-0">
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Tipo</th>
+                            <th>Categoría</th>
+                            <th>Descripción</th>
+                            <th>Medio</th>
+                            <th>Monto</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {movimientos.slice(0, 12).map((m) => (
+                            <tr key={m.id}>
+                              <td>{String(m.fecha).slice(0, 10)}</td>
+                              <td>
+                                <span
+                                  className={`badge ${
+                                    m.tipo === "INGRESO"
+                                      ? "bg-success"
+                                      : "bg-danger"
+                                  }`}
+                                >
+                                  {m.tipo}
+                                </span>
+                              </td>
+                              <td>{m.categoria}</td>
+                              <td className="text-white">{m.descripcion}</td>
+                              <td>{m.medio_pago}</td>
+                              <td
+                                className={
+                                  m.tipo === "INGRESO"
+                                    ? "text-success fw-bold"
+                                    : "text-danger fw-bold"
+                                }
+                              >
+                                {m.tipo === "INGRESO" ? "+" : "-"}
+                                {formatARS(m.monto)}
+                              </td>
+                              <td className="text-end">
+                                <button
+                                  className="btn btn-outline-danger btn-sm py-0 px-2"
+                                  onClick={() => handleDeleteMovimiento(m.id)}
+                                >
+                                  ×
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                {/* Matriz de Costos Fijos Mensuales (Míos vs Papá vs Futuro Alquiler) */}
+                <div className="card bg-black border-secondary p-3">
+                  <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div>
+                      <h5 className="fw-bold mb-0">
+                        Mapa de Costo de Vida Mensual (Editá los montos reales)
+                      </h5>
+                      <span className="text-secondary small font-mono">
+                        Separá lo que pagás hoy de lo que cubre tu papá para
+                        saber tu número exacto
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Agregar concepto al mapa */}
+                  <form
+                    onSubmit={handleCrearPresupuestoItem}
+                    className="row g-2 mb-3"
+                  >
+                    <div className="col-md-2">
+                      <select
+                        className="form-select form-select-sm bg-dark text-light border-secondary"
+                        value={nuevoPresupuestoItem.pagador}
+                        onChange={(e) =>
+                          setNuevoPresupuestoItem({
+                            ...nuevoPresupuestoItem,
+                            pagador: e.target.value,
+                          })
+                        }
+                      >
+                        <option value="YO">Lo pago YO</option>
+                        <option value="PAPA">Lo paga PAPÁ</option>
+                        <option value="FUTURO_ALQUILER">Futuro Alquiler</option>
+                      </select>
+                    </div>
+                    <div className="col-md-2">
+                      <select
+                        className="form-select form-select-sm bg-dark text-light border-secondary"
+                        value={nuevoPresupuestoItem.categoria}
+                        onChange={(e) =>
+                          setNuevoPresupuestoItem({
+                            ...nuevoPresupuestoItem,
+                            categoria: e.target.value,
+                          })
+                        }
+                      >
+                        {CATEGORIAS_FINANZAS.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="col-md-3">
+                      <input
+                        type="text"
+                        placeholder="Concepto (ej. Seguro Auto, OSPE) *"
+                        className="form-control form-control-sm bg-dark text-light border-secondary"
+                        value={nuevoPresupuestoItem.concepto}
+                        onChange={(e) =>
+                          setNuevoPresupuestoItem({
+                            ...nuevoPresupuestoItem,
+                            concepto: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="col-md-2">
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="Monto Mensual *"
+                        className="form-control form-control-sm bg-dark text-light border-secondary"
+                        value={nuevoPresupuestoItem.monto_mensual}
+                        onChange={(e) =>
+                          setNuevoPresupuestoItem({
+                            ...nuevoPresupuestoItem,
+                            monto_mensual: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="col-md-2">
+                      <input
+                        type="text"
+                        placeholder="Nota / Medio"
+                        className="form-control form-control-sm bg-dark text-light border-secondary"
+                        value={nuevoPresupuestoItem.notas}
+                        onChange={(e) =>
+                          setNuevoPresupuestoItem({
+                            ...nuevoPresupuestoItem,
+                            notas: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="col-md-1">
+                      <button
+                        type="submit"
+                        className="btn btn-outline-primary btn-sm w-100"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="table-responsive">
+                    <table className="table table-dark table-hover align-middle small font-mono mb-0">
+                      <thead>
+                        <tr>
+                          <th>Responsable</th>
+                          <th>Categoría</th>
+                          <th>Concepto</th>
+                          <th>Notas</th>
+                          <th style={{ width: "150px" }}>Monto Mensual</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {presupuesto.map((item) => (
+                          <tr key={item.id}>
+                            <td>
+                              <select
+                                className="form-select form-select-sm bg-dark text-light border-secondary"
+                                value={item.pagador}
+                                onChange={(e) =>
+                                  handleUpdatePresupuestoItem(item.id, {
+                                    pagador: e.target.value,
+                                  })
+                                }
+                              >
+                                <option value="YO">🔵 YO</option>
+                                <option value="PAPA">🟡 PAPÁ</option>
+                                <option value="FUTURO_ALQUILER">
+                                  🟣 ALQUILER
+                                </option>
+                              </select>
+                            </td>
+                            <td className="text-secondary">{item.categoria}</td>
+                            <td className="text-white fw-semibold">
+                              {item.concepto}
+                            </td>
+                            <td className="text-secondary">
+                              {item.notas || "—"}
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                min="0"
+                                className="form-control form-control-sm bg-dark text-light border-secondary"
+                                defaultValue={item.monto_mensual}
+                                onBlur={(e) => {
+                                  const val = Math.max(
+                                    0,
+                                    Number(e.target.value) || 0,
+                                  );
+                                  if (val !== Number(item.monto_mensual)) {
+                                    handleUpdatePresupuestoItem(item.id, {
+                                      monto_mensual: val,
+                                    });
+                                  }
+                                }}
+                              />
+                            </td>
+                            <td className="text-end">
+                              <button
+                                className="btn btn-outline-danger btn-sm py-0 px-2"
+                                onClick={() =>
+                                  handleDeletePresupuestoItem(item.id)
+                                }
+                              >
+                                ×
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>

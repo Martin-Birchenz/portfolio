@@ -545,25 +545,16 @@ export default function PortfolioHome() {
             {personalInfo.brand}
           </span>
           <div className="d-flex flex-wrap justify-content-center gap-3 small font-mono">
-            <Link
-              to="/privacy-policy"
-              className="text-secondary text-decoration-none"
-            >
+            <Link to="/privacy-policy" className="mb-footer-link">
               Política de privacidad
             </Link>
-            <Link
-              to="/terms-of-service"
-              className="text-secondary text-decoration-none"
-            >
+            <Link to="/terms-of-service" className="mb-footer-link">
               Condiciones del servicio
             </Link>
-            <Link
-              to="/data-deletion"
-              className="text-secondary text-decoration-none"
-            >
+            <Link to="/data-deletion" className="mb-footer-link">
               Eliminación de datos
             </Link>
-            <Link to="/login" className="text-primary text-decoration-none">
+            <Link to="/login" className="mb-operator-link">
               Operador
             </Link>
           </div>
