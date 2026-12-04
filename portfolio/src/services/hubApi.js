@@ -1,6 +1,5 @@
 const API_BASE = (
-  import.meta.env.VITE_HUB_API_URL ||
-  "https://tu-mb-hub-backend.onrender.com/api"
+  import.meta.env.VITE_HUB_API_URL || "https://portfolio-9cdy.onrender.com/api"
 ).replace(/\/$/, "");
 
 export function getStoredToken() {
