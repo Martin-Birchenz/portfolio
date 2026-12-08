@@ -17,6 +17,62 @@ function getChatbotConfig() {
   return { baseUrl, adminKey };
 }
 
+function mapEstadoTenant(rawEstado) {
+  const normalized = String(rawEstado || "ACTIVE")
+    .trim()
+    .toUpperCase();
+  if (normalized === "ACTIVE" || normalized === "ACTIVO") return "activo";
+  if (normalized === "PAUSED" || normalized === "PAUSADO") return "pausado";
+  if (normalized === "INACTIVE" || normalized === "INACTIVO") return "inactivo";
+  return "inactivo";
+}
+
+function normalizeTenantContract(tenant) {
+  if (!tenant) return null;
+
+  const {
+    accessToken,
+    access_token,
+    empresaId,
+    empresa_id,
+    nombreMostrar,
+    nombre_mostrar,
+    nombreCliente,
+    nombre_cliente,
+    phoneNumberId,
+    phone_number_id,
+    wabaId,
+    waba_id,
+    displayPhone,
+    display_phone,
+    adminPhone,
+    admin_phone,
+    estado,
+    status,
+    hasToken,
+  } = tenant;
+
+  const resolvedEmpresaId = Number(empresaId ?? empresa_id ?? 0) || null;
+  const resolvedHasToken =
+    typeof hasToken === "boolean"
+      ? hasToken
+      : Boolean(accessToken || access_token);
+
+  return {
+    id: tenant.id ?? null,
+    rubro: tenant.rubro ?? "",
+    empresaId: resolvedEmpresaId,
+    nombreMostrar:
+      nombreMostrar ?? nombre_mostrar ?? nombreCliente ?? nombre_cliente ?? "",
+    phoneNumberId: phoneNumberId ?? phone_number_id ?? null,
+    wabaId: wabaId ?? waba_id ?? null,
+    displayPhone: displayPhone ?? display_phone ?? null,
+    adminPhone: adminPhone ?? admin_phone ?? null,
+    estado: mapEstadoTenant(estado ?? status),
+    hasToken: resolvedHasToken,
+  };
+}
+
 function sanitizeTenant(tenant) {
   if (!tenant) return null;
   const { accessToken, access_token, ...safe } = tenant;
@@ -41,8 +97,8 @@ router.get("/tenants", async (req, res) => {
       });
     }
 
-    const safeTenants = (data.tenants || []).map(sanitizeTenant);
-    return res.json({ ok: true, tenants: safeTenants });
+    const normalizedTenants = (data.tenants || []).map(normalizeTenantContract);
+    return res.json({ ok: true, tenants: normalizedTenants });
   } catch (error) {
     return res.status(500).json({ ok: false, error: error.message });
   }
