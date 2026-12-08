@@ -131,7 +131,7 @@ export default function PortfolioHome() {
                 <a
                   href={personalInfo.cvUrl}
                   download
-                  className="btn btn-sm mb-btn-secondary px-3 py-2 font-mono"
+                  className="btn btn-sm mb-btn-primary px-3 py-2 font-mono"
                 >
                   Descargar CV
                 </a>
@@ -185,7 +185,7 @@ export default function PortfolioHome() {
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn mb-btn-secondary px-4 py-2.5 font-mono"
+                  className="btn mb-btn-success px-4 py-2.5 font-mono"
                 >
                   Hablemos por WhatsApp
                 </a>
@@ -508,7 +508,7 @@ export default function PortfolioHome() {
               </a>
               <a
                 href={`mailto:${personalInfo.email}`}
-                className="btn mb-btn-secondary px-4 py-2.5 font-mono"
+                className="btn mb-btn-primary px-4 py-2.5 font-mono"
               >
                 {personalInfo.email}
               </a>
@@ -516,7 +516,7 @@ export default function PortfolioHome() {
                 href={personalInfo.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="btn mb-btn-secondary px-4 py-2.5 font-mono"
+                className="btn mb-btn-primary px-4 py-2.5 font-mono"
               >
                 LinkedIn
               </a>
@@ -524,7 +524,7 @@ export default function PortfolioHome() {
                 href={personalInfo.github}
                 target="_blank"
                 rel="noreferrer"
-                className="btn mb-btn-secondary px-4 py-2.5 font-mono"
+                className="btn mb-btn-primary px-4 py-2.5 font-mono"
               >
                 GitHub
               </a>
