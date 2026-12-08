@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { hubApi } from "../services/hubApi";
 import { playbookData } from "../data/portfolioData";
+import EmbeddedSignupCard from "../components/EmbeddedSignupCard";
 
 const formatARS = (num) =>
   new Intl.NumberFormat("es-AR", {
@@ -1253,9 +1254,22 @@ export default function PanelPage() {
                   </div>
                 )}
 
+                <EmbeddedSignupCard
+                  rubros={RUBROS_BOT}
+                  onSuccess={async () => {
+                    const tRes = await hubApi.getTenants();
+                    setTenants(tRes.tenants || []);
+                    showToast(
+                      "success",
+                      "WhatsApp vinculado y webhook suscrito automáticamente",
+                    );
+                  }}
+                  onError={(msg) => showToast("danger", msg)}
+                />
+
                 <div className="card bg-black border-secondary p-3">
                   <h5 className="fw-bold mb-3">
-                    Vincular / Dar de Alta Tenant WhatsApp
+                    Vincular / Dar de Alta Tenant WhatsApp (Manual)
                   </h5>
                   <form onSubmit={handleVincularTenant} className="row g-2">
                     <div className="col-md-2">

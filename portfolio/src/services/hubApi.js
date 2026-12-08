@@ -40,6 +40,12 @@ async function request(path, options = {}) {
 }
 
 export const hubApi = {
+  embeddedSignup: (payload) =>
+    request("/bots/embedded-signup", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
   // Auth
   login: (email, password) =>
     request("/auth/login", {
