@@ -91,6 +91,15 @@ export const hubApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+  eliminarTenant: (rubro, empresaId) => {
+    const qs = new URLSearchParams({
+      rubro: String(rubro),
+      empresaId: String(empresaId),
+    }).toString();
+    return request(`/bots/tenants?${qs}`, {
+      method: "DELETE",
+    });
+  },
   resolverHandoff: (payload) =>
     request("/bots/handoff/resolver", {
       method: "POST",

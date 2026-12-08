@@ -341,4 +341,40 @@ router.post("/templates", async (req, res) => {
   }
 });
 
+router.delete("/tenants", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const rubro = req.query.rubro || req.body?.rubro;
+    const empresaId = req.query.empresaId || req.body?.empresaId;
+
+    if (!rubro || !empresaId) {
+      return res.status(400).json({
+        ok: false,
+        error: "Faltan rubro o empresaId para eliminar el tenant",
+      });
+    }
+
+    const qs = new URLSearchParams({
+      rubro: String(rubro),
+      empresaId: String(empresaId),
+    }).toString();
+
+    const response = await fetch(`${baseUrl}/api/tenants?${qs}`, {
+      method: "DELETE",
+      headers: { "x-admin-key": adminKey },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) {
+      return res.status(response.status || 500).json({
+        ok: false,
+        error: data.error || "Error al eliminar tenant en el motor",
+      });
+    }
+
+    return res.json({ ok: true, ...data });
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
 export default router;

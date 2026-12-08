@@ -529,6 +529,36 @@ export default function PanelPage() {
     }
   }
 
+  async function handleEliminarTenant(tenant) {
+    const rubro = tenant.rubro;
+    const empId = tenant.empresaId ?? tenant.empresa_id;
+    const nombre =
+      tenant.nombreMostrar || tenant.nombre_mostrar || `${rubro}-${empId}`;
+    if (
+      !window.confirm(`¿Eliminar el tenant "${nombre}" (${rubro} #${empId})?`)
+    ) {
+      return;
+    }
+    try {
+      await hubApi.eliminarTenant(rubro, empId);
+      setTenants((prev) =>
+        prev.filter(
+          (t) =>
+            !(
+              t.rubro === rubro &&
+              String(t.empresaId ?? t.empresa_id) === String(empId)
+            ),
+        ),
+      );
+      if (selectedTenantKey === `${rubro}:${empId}`) {
+        setSelectedTenantKey("");
+      }
+      showToast("success", "Tenant eliminado");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
   // --- HANDLERS FINANZAS & INDEPENDENCIA ---
   const resumenFinanzas = useMemo(() => {
     const activos = presupuesto.filter((i) => Number(i.activo) === 1);
@@ -1890,14 +1920,27 @@ export default function PanelPage() {
                                   </span>
                                 </td>
                                 <td className="text-end">
-                                  <button
-                                    className="btn btn-sm btn-outline-light"
-                                    onClick={() => handleToggleEstadoTenant(t)}
-                                  >
-                                    {t.estado === "activo"
-                                      ? "Pausar"
-                                      : "Activar"}
-                                  </button>
+                                  <div className="d-inline-flex gap-2">
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline-light"
+                                      onClick={() =>
+                                        handleToggleEstadoTenant(t)
+                                      }
+                                    >
+                                      {t.estado === "activo"
+                                        ? "Pausar"
+                                        : "Activar"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-outline-danger"
+                                      title="Eliminar tenant"
+                                      onClick={() => handleEliminarTenant(t)}
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))
