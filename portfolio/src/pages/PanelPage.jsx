@@ -48,6 +48,25 @@ const CATEGORIAS_FINANZAS = [
   "Otros",
 ];
 
+function isTenantActivo(t) {
+  if (typeof t?.activo !== "undefined" && t?.activo !== null) {
+    return Number(t.activo) === 1 || t.activo === true;
+  }
+  const st = String(t?.estado || "").toLowerCase();
+  return st === "activo" || st === "active";
+}
+
+function getTenantNombre(t) {
+  return (
+    t?.nombreMostrar ||
+    t?.nombre_mostrar ||
+    t?.nombreComercial ||
+    t?.nombre_comercial ||
+    t?.nombre ||
+    "—"
+  );
+}
+
 export default function PanelPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("verticales");
@@ -526,12 +545,16 @@ export default function PanelPage() {
   }
 
   async function handleToggleEstadoTenant(tenant) {
-    const nuevoEstado = tenant.estado === "activo" ? "pausado" : "activo";
+    const actualmenteActivo = isTenantActivo(tenant);
+    const nuevoEstado = actualmenteActivo ? "pausado" : "activo";
+    const empId = tenant.empresaId ?? tenant.empresa_id;
     try {
       await hubApi.cambiarEstadoTenant({
+        id: tenant.id,
         rubro: tenant.rubro,
-        empresaId: tenant.empresaId ?? tenant.empresa_id,
+        empresaId: Number(empId),
         estado: nuevoEstado,
+        activo: !actualmenteActivo,
       });
       const tRes = await hubApi.getTenants();
       setTenants(tRes.tenants || []);
@@ -544,8 +567,7 @@ export default function PanelPage() {
   async function handleEliminarTenant(tenant) {
     const rubro = tenant.rubro;
     const empId = tenant.empresaId ?? tenant.empresa_id;
-    const nombre =
-      tenant.nombreMostrar || tenant.nombre_mostrar || `${rubro}-${empId}`;
+    const nombre = getTenantNombre(tenant);
     if (
       !window.confirm(`¿Eliminar el tenant "${nombre}" (${rubro} #${empId})?`)
     ) {
@@ -1918,63 +1940,67 @@ export default function PanelPage() {
                               </td>
                             </tr>
                           ) : (
-                            tenants.map((t, idx) => (
-                              <tr key={idx}>
-                                <td className="text-primary fw-semibold">
-                                  {t.rubro}
-                                </td>
-                                <td>{t.empresaId ?? t.empresa_id}</td>
-                                <td className="text-white fw-bold">
-                                  {t.nombreMostrar || t.nombre_mostrar || "—"}
-                                </td>
-                                <td>{t.phoneNumberId || t.phone_number_id}</td>
-                                <td>
-                                  {t.hasToken ? (
-                                    <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                                      Configurado
-                                    </span>
-                                  ) : (
-                                    <span className="badge bg-secondary">
-                                      Token Global
-                                    </span>
-                                  )}
-                                </td>
-                                <td>
-                                  <span
-                                    className={`badge ${
-                                      t.estado === "activo"
-                                        ? "bg-success"
-                                        : "bg-warning text-dark"
-                                    }`}
-                                  >
-                                    {t.estado}
-                                  </span>
-                                </td>
-                                <td className="text-end">
-                                  <div className="d-inline-flex gap-2">
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm btn-outline-light"
-                                      onClick={() =>
-                                        handleToggleEstadoTenant(t)
-                                      }
+                            tenants.map((t, idx) => {
+                              const activo = isTenantActivo(t);
+                              const nombre = getTenantNombre(t);
+                              return (
+                                <tr key={t.id || idx}>
+                                  <td className="text-primary fw-semibold">
+                                    {t.rubro}
+                                  </td>
+                                  <td>{t.empresaId ?? t.empresa_id}</td>
+                                  <td className="text-white fw-bold">
+                                    {nombre}
+                                  </td>
+                                  <td>
+                                    {t.phoneNumberId || t.phone_number_id}
+                                  </td>
+                                  <td>
+                                    {t.hasToken ? (
+                                      <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                        Configurado
+                                      </span>
+                                    ) : (
+                                      <span className="badge bg-secondary">
+                                        Token Global
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td>
+                                    <span
+                                      className={`badge ${
+                                        activo
+                                          ? "bg-success"
+                                          : "bg-warning text-dark"
+                                      }`}
                                     >
-                                      {t.estado === "activo"
-                                        ? "Pausar"
-                                        : "Activar"}
-                                    </button>
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm btn-outline-danger"
-                                      title="Eliminar tenant"
-                                      onClick={() => handleEliminarTenant(t)}
-                                    >
-                                      ×
-                                    </button>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))
+                                      {activo ? "activo" : "pausado"}
+                                    </span>
+                                  </td>
+                                  <td className="text-end">
+                                    <div className="d-inline-flex gap-2">
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-light"
+                                        onClick={() =>
+                                          handleToggleEstadoTenant(t)
+                                        }
+                                      >
+                                        {activo ? "Pausar" : "Activar"}
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="btn btn-sm btn-outline-danger"
+                                        title="Eliminar tenant"
+                                        onClick={() => handleEliminarTenant(t)}
+                                      >
+                                        ×
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })
                           )}
                         </tbody>
                       </table>
@@ -2010,10 +2036,7 @@ export default function PanelPage() {
                           const key = `${t.rubro}:${empId}`;
                           return (
                             <option key={idx} value={key}>
-                              [{t.rubro}]{" "}
-                              {t.nombreMostrar ||
-                                t.nombre_mostrar ||
-                                `ID ${empId}`}
+                              [{t.rubro}] {getTenantNombre(t)}
                             </option>
                           );
                         })}
@@ -2288,10 +2311,7 @@ export default function PanelPage() {
                             const key = `${t.rubro}:${empId}`;
                             return (
                               <option key={idx} value={key}>
-                                [{t.rubro}]{" "}
-                                {t.nombreMostrar ||
-                                  t.nombre_mostrar ||
-                                  `ID ${empId}`}
+                                [{t.rubro}] {getTenantNombre(t)}
                               </option>
                             );
                           })}

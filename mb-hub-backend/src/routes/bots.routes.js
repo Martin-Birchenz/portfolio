@@ -78,13 +78,21 @@ router.post("/vincular", async (req, res) => {
 router.patch("/estado", async (req, res) => {
   try {
     const { baseUrl, adminKey } = getChatbotConfig();
+    const body = req.body || {};
+    const empId = body.empresaId ?? body.empresa_id;
+    const payload = {
+      ...body,
+      empresaId: empId,
+      empresa_id: empId,
+    };
+
     const response = await fetch(`${baseUrl}/api/tenants/estado`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         "x-admin-key": adminKey,
       },
-      body: JSON.stringify(req.body || {}),
+      body: JSON.stringify(payload),
     });
     const data = await response.json();
     if (!response.ok || !data.ok) {
@@ -95,6 +103,54 @@ router.patch("/estado", async (req, res) => {
     }
 
     return res.json({ ok: true, tenant: sanitizeTenant(data.tenant) });
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+router.delete("/tenants", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const rubro = req.query.rubro || req.body?.rubro;
+    const empresaId =
+      req.query.empresaId ||
+      req.query.empresa_id ||
+      req.body?.empresaId ||
+      req.body?.empresa_id;
+
+    if (!rubro || !empresaId) {
+      return res.status(400).json({
+        ok: false,
+        error: "Faltan rubro o empresaId para eliminar el tenant",
+      });
+    }
+
+    const qs = new URLSearchParams({
+      rubro: String(rubro),
+      empresaId: String(empresaId),
+    }).toString();
+
+    const response = await fetch(`${baseUrl}/api/tenants?${qs}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-key": adminKey,
+      },
+      body: JSON.stringify({
+        rubro: String(rubro),
+        empresaId: Number(empresaId),
+        empresa_id: Number(empresaId),
+      }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.ok === false) {
+      return res.status(response.status || 500).json({
+        ok: false,
+        error: data.error || "Error al eliminar tenant en el motor",
+      });
+    }
+
+    return res.json({ ok: true, ...data });
   } catch (error) {
     return res.status(500).json({ ok: false, error: error.message });
   }
@@ -336,42 +392,6 @@ router.post("/templates", async (req, res) => {
       });
     }
     return res.status(201).json(data);
-  } catch (error) {
-    return res.status(500).json({ ok: false, error: error.message });
-  }
-});
-
-router.delete("/tenants", async (req, res) => {
-  try {
-    const { baseUrl, adminKey } = getChatbotConfig();
-    const rubro = req.query.rubro || req.body?.rubro;
-    const empresaId = req.query.empresaId || req.body?.empresaId;
-
-    if (!rubro || !empresaId) {
-      return res.status(400).json({
-        ok: false,
-        error: "Faltan rubro o empresaId para eliminar el tenant",
-      });
-    }
-
-    const qs = new URLSearchParams({
-      rubro: String(rubro),
-      empresaId: String(empresaId),
-    }).toString();
-
-    const response = await fetch(`${baseUrl}/api/tenants?${qs}`, {
-      method: "DELETE",
-      headers: { "x-admin-key": adminKey },
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.ok === false) {
-      return res.status(response.status || 500).json({
-        ok: false,
-        error: data.error || "Error al eliminar tenant en el motor",
-      });
-    }
-
-    return res.json({ ok: true, ...data });
   } catch (error) {
     return res.status(500).json({ ok: false, error: error.message });
   }
