@@ -15,7 +15,6 @@ export default function EmbeddedSignupCard({ rubros, onSuccess, onError }) {
     adminPhone: "",
   });
 
-  // Guardamos los IDs de sesión que Meta envía por window.message antes de cerrar el popup
   const sessionInfoRef = useRef({ phoneNumberId: "", wabaId: "" });
 
   useEffect(() => {
@@ -110,49 +109,52 @@ export default function EmbeddedSignupCard({ rubros, onSuccess, onError }) {
     sessionInfoRef.current = { phoneNumberId: "", wabaId: "" };
     setConnecting(true);
 
+    // IMPORTANTE: El callback de FB.login debe ser una función síncrona normal (no async)
     window.FB.login(
-      async (response) => {
-        try {
-          const code = response?.authResponse?.code;
-          if (!code) {
-            setConnecting(false);
-            onError?.("No se recibió el código de autorización de Meta.");
-            return;
-          }
+      function (response) {
+        (async () => {
+          try {
+            const code = response?.authResponse?.code;
+            if (!code) {
+              setConnecting(false);
+              onError?.("No se recibió el código de autorización de Meta.");
+              return;
+            }
 
-          const { phoneNumberId, wabaId } = sessionInfoRef.current;
-          if (!phoneNumberId || !wabaId) {
-            setConnecting(false);
+            const { phoneNumberId, wabaId } = sessionInfoRef.current;
+            if (!phoneNumberId || !wabaId) {
+              setConnecting(false);
+              onError?.(
+                "Meta autorizó la cuenta pero no devolvió phone_number_id o waba_id. Verificá que el Configuration ID sea de tipo WhatsApp Embedded Signup.",
+              );
+              return;
+            }
+
+            const res = await hubApi.embeddedSignup({
+              code,
+              phoneNumberId,
+              wabaId,
+              rubro: form.rubro,
+              empresaId: Number(form.empresaId),
+              nombreMostrar: form.nombreMostrar,
+              adminPhone: form.adminPhone.trim() || undefined,
+            });
+
+            setForm({
+              rubro: form.rubro,
+              empresaId: "",
+              nombreMostrar: "",
+              adminPhone: "",
+            });
+            onSuccess?.(res);
+          } catch (err) {
             onError?.(
-              "Meta autorizó la cuenta pero no devolvió phone_number_id o waba_id. Verificá que el Configuration ID sea de tipo WhatsApp Embedded Signup.",
+              err.message || "Error al completar la vinculación con Meta",
             );
-            return;
+          } finally {
+            setConnecting(false);
           }
-
-          const res = await hubApi.embeddedSignup({
-            code,
-            phoneNumberId,
-            wabaId,
-            rubro: form.rubro,
-            empresaId: Number(form.empresaId),
-            nombreMostrar: form.nombreMostrar,
-            adminPhone: form.adminPhone.trim() || undefined,
-          });
-
-          setForm({
-            rubro: form.rubro,
-            empresaId: "",
-            nombreMostrar: "",
-            adminPhone: "",
-          });
-          onSuccess?.(res);
-        } catch (err) {
-          onError?.(
-            err.message || "Error al completar la vinculación con Meta",
-          );
-        } finally {
-          setConnecting(false);
-        }
+        })();
       },
       {
         config_id: META_CONFIG_ID,
