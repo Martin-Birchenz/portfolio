@@ -79,7 +79,7 @@ export default function PortfolioHome() {
       <nav className="navbar navbar-expand-lg navbar-dark mb-navbar sticky-top py-3">
         <div className="container">
           <a
-            className="navbar-brand fw-bold font-mono brand-hover d-flex align-items-center gap-2"
+            className="navbar-brand fw-bold font-mono brand-hover d-flex align-items-center gap-2 text-white"
             href="#hero"
           >
             <span
@@ -108,22 +108,34 @@ export default function PortfolioHome() {
           >
             <ul className="navbar-nav align-items-lg-center gap-2">
               <li className="nav-item">
-                <a className="nav-link nav-custom-link" href="#enfoque">
+                <a
+                  className="nav-link nav-custom-link text-light"
+                  href="#enfoque"
+                >
                   Enfoque
                 </a>
               </li>
               <li className="nav-item">
-                <a className="nav-link nav-custom-link" href="#proyectos">
+                <a
+                  className="nav-link nav-custom-link text-light"
+                  href="#proyectos"
+                >
                   Sistemas
                 </a>
               </li>
               <li className="nav-item">
-                <a className="nav-link nav-custom-link" href="#habilidades">
+                <a
+                  className="nav-link nav-custom-link text-light"
+                  href="#habilidades"
+                >
                   Stack Técnico
                 </a>
               </li>
               <li className="nav-item">
-                <a className="nav-link nav-custom-link" href="#contacto">
+                <a
+                  className="nav-link nav-custom-link text-light"
+                  href="#contacto"
+                >
                   Contacto
                 </a>
               </li>
@@ -131,7 +143,7 @@ export default function PortfolioHome() {
                 <a
                   href={personalInfo.cvUrl}
                   download
-                  className="btn btn-sm mb-btn-primary px-3 py-2 font-mono"
+                  className="btn btn-sm mb-btn-primary text-white px-3 py-2 font-mono"
                 >
                   Descargar CV
                 </a>
@@ -139,7 +151,7 @@ export default function PortfolioHome() {
               <li className="nav-item mt-2 mt-lg-0">
                 <Link
                   to="/login"
-                  className="btn btn-sm mb-btn-primary px-3 py-2 font-mono"
+                  className="btn btn-sm btn-outline-light px-3 py-2 font-mono"
                 >
                   Iniciar Sesión
                 </Link>
@@ -158,19 +170,19 @@ export default function PortfolioHome() {
           <div className="row align-items-center g-5">
             {/* Columna Izquierda: Propuesta de Valor */}
             <div className="col-lg-7 text-start">
-              <div className="mb-live-pill font-mono mb-4">
+              <div className="mb-live-pill font-mono mb-4 text-light">
                 <span className="mb-pulse-dot"></span>
                 <span>{personalInfo.brand} • Sistemas en Producción</span>
               </div>
 
-              <h1 className="mb-hero-title mb-3">
+              <h1 className="mb-hero-title text-white mb-3">
                 Software operativo y{" "}
                 <span className="mb-gradient-text">plataformas SaaS</span>{" "}
                 listas para escalar.
               </h1>
 
               <p
-                className="fs-5 text-secondary lh-base mb-4"
+                className="fs-5 text-light opacity-75 lh-base mb-4"
                 style={{ maxWidth: "600px" }}
               >
                 Soy <strong className="text-white">{personalInfo.name}</strong>,{" "}
@@ -178,20 +190,23 @@ export default function PortfolioHome() {
               </p>
 
               <div className="d-flex flex-wrap gap-3 mb-4">
-                <a href="#proyectos" className="btn mb-btn-primary px-4 py-2.5">
+                <a
+                  href="#proyectos"
+                  className="btn mb-btn-primary text-white px-4 py-2.5"
+                >
                   Explorar 9 Sistemas
                 </a>
                 <a
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn mb-btn-success px-4 py-2.5 font-mono"
+                  className="btn mb-btn-success text-white px-4 py-2.5 font-mono"
                 >
                   Hablemos por WhatsApp
                 </a>
               </div>
 
-              <div className="d-flex flex-wrap gap-4 pt-2 text-secondary small font-mono">
+              <div className="d-flex flex-wrap gap-4 pt-2 text-light opacity-75 small font-mono">
                 <span>▹ Entre Ríos, Argentina</span>
                 <span>▹ Meta WhatsApp Cloud API</span>
                 <span>▹ Arquitectura Multi-Tenant</span>
@@ -207,7 +222,7 @@ export default function PortfolioHome() {
                     <span style={{ background: "#f59e0b" }}></span>
                     <span style={{ background: "#10b981" }}></span>
                   </div>
-                  <span className="text-secondary small font-mono">
+                  <span className="text-light opacity-75 small font-mono">
                     mb-architecture.spec
                   </span>
                 </div>
@@ -222,8 +237,8 @@ export default function PortfolioHome() {
                         onClick={() => setActiveArch(tab.id)}
                         className={`btn btn-sm font-mono ${
                           activeArch === tab.id
-                            ? "btn-primary"
-                            : "btn-dark text-secondary border-secondary border-opacity-50"
+                            ? "btn-primary text-white"
+                            : "btn-dark text-light border-secondary border-opacity-50"
                         }`}
                         style={{ fontSize: "0.74rem" }}
                       >
@@ -277,7 +292,7 @@ export default function PortfolioHome() {
                   ECOSISTEMA
                 </div>
                 <div className="fs-2 fw-bold text-white">9 Sistemas</div>
-                <div className="text-secondary small">
+                <div className="text-light opacity-75 small">
                   Desarrollados de extremo a extremo
                 </div>
               </div>
@@ -288,7 +303,7 @@ export default function PortfolioHome() {
                   VERTICALES
                 </div>
                 <div className="fs-2 fw-bold text-white">6 Rubros</div>
-                <div className="text-secondary small">
+                <div className="text-light opacity-75 small">
                   Clubes, Retail, Talleres, Agro y B2B
                 </div>
               </div>
@@ -297,7 +312,7 @@ export default function PortfolioHome() {
               <div className="mb-bento-card p-3 p-md-4 h-100">
                 <div className="text-info font-mono small mb-1">MENSAJERÍA</div>
                 <div className="fs-2 fw-bold text-white">Cloud API</div>
-                <div className="text-secondary small">
+                <div className="text-light opacity-75 small">
                   Motor WhatsApp multi-tenant con IA
                 </div>
               </div>
@@ -308,7 +323,7 @@ export default function PortfolioHome() {
                   INGENIERÍA
                 </div>
                 <div className="fs-2 fw-bold text-white">Full Stack</div>
-                <div className="text-secondary small">
+                <div className="text-light opacity-75 small">
                   React, Node/Express, MySQL Aiven
                 </div>
               </div>
@@ -326,7 +341,7 @@ export default function PortfolioHome() {
                 </h2>
               </div>
               <div className="col-lg-8">
-                <p className="text-secondary fs-6 lh-lg mb-0">
+                <p className="text-light opacity-75 fs-6 lh-lg mb-0">
                   {personalInfo.about}
                 </p>
               </div>
@@ -358,8 +373,8 @@ export default function PortfolioHome() {
                   key={f.id}
                   type="button"
                   onClick={() => setSelectedCategory(f.id)}
-                  className={`mb-filter-pill font-mono ${
-                    selectedCategory === f.id ? "active" : ""
+                  className={`mb-filter-pill text-light font-mono ${
+                    selectedCategory === f.id ? "active text-white" : ""
                   }`}
                 >
                   {f.label}
@@ -383,7 +398,7 @@ export default function PortfolioHome() {
                           ● En Desarrollo
                         </span>
                       )}
-                      <span className="text-secondary small font-mono">
+                      <span className="text-light opacity-75 small font-mono">
                         {project.vertical}
                       </span>
                     </div>
@@ -392,7 +407,7 @@ export default function PortfolioHome() {
                     <p className="text-primary small fw-semibold mb-3">
                       {project.subtitle}
                     </p>
-                    <p className="text-secondary small lh-base mb-4">
+                    <p className="text-light opacity-75 small lh-base mb-4">
                       {project.description}
                     </p>
                   </div>
@@ -400,7 +415,10 @@ export default function PortfolioHome() {
                   <div>
                     <div className="d-flex flex-wrap gap-1 mb-4">
                       {project.tech.map((t, index) => (
-                        <span key={index} className="mb-tech-chip font-mono">
+                        <span
+                          key={index}
+                          className="mb-tech-chip text-light font-mono"
+                        >
                           {t}
                         </span>
                       ))}
@@ -412,13 +430,13 @@ export default function PortfolioHome() {
                           href={project.demoUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="btn btn-sm mb-btn-primary flex-fill py-2"
+                          className="btn btn-sm mb-btn-primary text-white flex-fill py-2"
                         >
                           Abrir Sistema ↗
                         </a>
                       ) : (
                         <button
-                          className="btn btn-sm btn-dark border-secondary text-secondary flex-fill py-2 font-mono"
+                          className="btn btn-sm btn-dark border-secondary text-light opacity-75 flex-fill py-2 font-mono"
                           disabled
                         >
                           Entorno Privado
@@ -428,7 +446,7 @@ export default function PortfolioHome() {
                         href={project.codeUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn btn-sm mb-btn-secondary flex-fill py-2 font-mono"
+                        className="btn btn-sm btn-outline-light flex-fill py-2 font-mono"
                       >
                         GitHub
                       </a>
@@ -465,7 +483,10 @@ export default function PortfolioHome() {
                   </h5>
                   <ul className="list-unstyled mb-0 d-flex flex-column gap-2">
                     {items.map((skill, sIdx) => (
-                      <li key={sIdx} className="text-secondary small font-mono">
+                      <li
+                        key={sIdx}
+                        className="text-light opacity-75 small font-mono"
+                      >
                         <span className="text-primary me-2">▹</span>
                         {skill}
                       </li>
@@ -489,7 +510,7 @@ export default function PortfolioHome() {
               ¿Querés digitalizar tu operación o implementar un sistema?
             </h2>
             <p
-              className="text-secondary mx-auto mb-4"
+              className="text-light opacity-75 mx-auto mb-4"
               style={{ maxWidth: "600px" }}
             >
               Solicitá una demostración en vivo de cualquiera de las plataformas
@@ -502,13 +523,13 @@ export default function PortfolioHome() {
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn mb-btn-primary px-4 py-2.5 font-mono"
+                className="btn mb-btn-success text-white px-4 py-2.5 font-mono"
               >
                 WhatsApp: {personalInfo.phone}
               </a>
               <a
                 href={`mailto:${personalInfo.email}`}
-                className="btn mb-btn-primary px-4 py-2.5 font-mono"
+                className="btn btn-outline-light px-4 py-2.5 font-mono"
               >
                 {personalInfo.email}
               </a>
@@ -516,7 +537,7 @@ export default function PortfolioHome() {
                 href={personalInfo.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="btn mb-btn-primary px-4 py-2.5 font-mono"
+                className="btn btn-outline-light px-4 py-2.5 font-mono"
               >
                 LinkedIn
               </a>
@@ -524,13 +545,13 @@ export default function PortfolioHome() {
                 href={personalInfo.github}
                 target="_blank"
                 rel="noreferrer"
-                className="btn mb-btn-primary px-4 py-2.5 font-mono"
+                className="btn btn-outline-light px-4 py-2.5 font-mono"
               >
                 GitHub
               </a>
             </div>
 
-            <p className="text-secondary small mb-0 font-mono">
+            <p className="text-light opacity-75 small mb-0 font-mono">
               {personalInfo.location}
             </p>
           </div>
@@ -540,21 +561,33 @@ export default function PortfolioHome() {
       {/* FOOTER */}
       <footer className="mt-auto py-4 bg-black border-top border-secondary border-opacity-25">
         <div className="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-          <span className="text-secondary small font-mono">
+          <span className="text-light opacity-75 small font-mono">
             © {new Date().getFullYear()} {personalInfo.name} —{" "}
             {personalInfo.brand}
           </span>
           <div className="d-flex flex-wrap justify-content-center gap-3 small font-mono">
-            <Link to="/privacy-policy" className="mb-footer-link">
+            <Link
+              to="/privacy-policy"
+              className="mb-footer-link text-light opacity-75 text-decoration-none"
+            >
               Política de privacidad
             </Link>
-            <Link to="/terms-of-service" className="mb-footer-link">
+            <Link
+              to="/terms-of-service"
+              className="mb-footer-link text-light opacity-75 text-decoration-none"
+            >
               Condiciones del servicio
             </Link>
-            <Link to="/data-deletion" className="mb-footer-link">
+            <Link
+              to="/data-deletion"
+              className="mb-footer-link text-light opacity-75 text-decoration-none"
+            >
               Eliminación de datos
             </Link>
-            <Link to="/login" className="mb-operator-link">
+            <Link
+              to="/login"
+              className="mb-operator-link text-info text-decoration-none"
+            >
               Operador
             </Link>
           </div>
