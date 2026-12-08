@@ -200,7 +200,7 @@ export default function PortfolioHome() {
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn mb-btn-success text-white px-4 py-2.5 font-mono"
+                  className="btn btn-success text-white fw-semibold px-4 py-2.5 font-mono"
                 >
                   Hablemos por WhatsApp
                 </a>
