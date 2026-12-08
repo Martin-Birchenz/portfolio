@@ -2,8 +2,6 @@ import { Router } from "express";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 
 const router = Router();
-router.use(requireAuth);
-
 const GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v21.0";
 
 function getChatbotConfig() {
@@ -81,6 +79,114 @@ function sanitizeTenant(tenant) {
     hasToken: Boolean(accessToken || access_token),
   };
 }
+
+async function handleEmbeddedSignup(req, res) {
+  try {
+    const {
+      code,
+      phoneNumberId,
+      wabaId,
+      rubro,
+      empresaId,
+      nombreMostrar,
+      adminPhone,
+    } = req.body || {};
+
+    if (!code || !phoneNumberId || !wabaId || !rubro || !empresaId) {
+      return res.status(400).json({
+        ok: false,
+        error:
+          "Faltan datos obligatorios (code, phoneNumberId, wabaId, rubro o empresaId)",
+      });
+    }
+
+    const appId = process.env.META_APP_ID;
+    const appSecret = process.env.META_APP_SECRET;
+    if (!appId || !appSecret) {
+      return res.status(500).json({
+        ok: false,
+        error:
+          "Falta configurar META_APP_ID o META_APP_SECRET en mb-hub-backend",
+      });
+    }
+
+    const tokenParams = new URLSearchParams({
+      client_id: appId,
+      client_secret: appSecret,
+      code: String(code),
+    });
+
+    const tokenRes = await fetch(
+      `https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token?${tokenParams.toString()}`,
+    );
+    const tokenData = await tokenRes.json();
+
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return res.status(400).json({
+        ok: false,
+        error:
+          tokenData?.error?.message ||
+          "Meta rechazó el intercambio del código OAuth (code expirado o inválido)",
+      });
+    }
+
+    const accessToken = tokenData.access_token;
+
+    const subRes = await fetch(
+      `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(wabaId)}/subscribed_apps`,
+      {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+    const subData = await subRes.json().catch(() => ({}));
+    if (!subRes.ok || !subData.success) {
+      console.warn("[EMBEDDED SIGNUP] Aviso al suscribir WABA:", subData);
+    }
+
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const vincularRes = await fetch(`${baseUrl}/api/tenants/vincular`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-key": adminKey,
+      },
+      body: JSON.stringify({
+        rubro,
+        empresaId: Number(empresaId),
+        nombreMostrar: nombreMostrar || `${rubro}-${empresaId}`,
+        phoneNumberId: String(phoneNumberId),
+        wabaId: String(wabaId),
+        accessToken,
+        adminPhone: adminPhone || undefined,
+      }),
+    });
+
+    const vincularData = await vincularRes.json();
+    if (!vincularRes.ok || !vincularData.ok) {
+      return res.status(vincularRes.status).json({
+        ok: false,
+        error:
+          vincularData.error ||
+          "Error al guardar el tenant en mb-chatbot-motor",
+      });
+    }
+
+    return res.status(201).json({
+      ok: true,
+      webhookSubscribed: Boolean(subData.success),
+      tenant: sanitizeTenant(vincularData.tenant),
+    });
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+}
+
+// --- EMBEDDED SIGNUP (META TECH PROVIDER - ACCESO CLIENTE / PANEL) ---
+router.post("/embedded-signup", handleEmbeddedSignup);
+
+// A partir de aquí, todas las rutas de administración exigen sesión autenticada
+router.use(requireAuth);
 
 // --- TENANTS ---
 router.get("/tenants", async (req, res) => {
@@ -232,109 +338,6 @@ router.post("/handoff/resolver", async (req, res) => {
     }
 
     return res.json({ ok: true, ...data });
-  } catch (error) {
-    return res.status(500).json({ ok: false, error: error.message });
-  }
-});
-
-// --- EMBEDDED SIGNUP (META TECH PROVIDER) ---
-router.post("/embedded-signup", async (req, res) => {
-  try {
-    const {
-      code,
-      phoneNumberId,
-      wabaId,
-      rubro,
-      empresaId,
-      nombreMostrar,
-      adminPhone,
-    } = req.body || {};
-
-    if (!code || !phoneNumberId || !wabaId || !rubro || !empresaId) {
-      return res.status(400).json({
-        ok: false,
-        error:
-          "Faltan datos obligatorios (code, phoneNumberId, wabaId, rubro o empresaId)",
-      });
-    }
-
-    const appId = process.env.META_APP_ID;
-    const appSecret = process.env.META_APP_SECRET;
-    if (!appId || !appSecret) {
-      return res.status(500).json({
-        ok: false,
-        error:
-          "Falta configurar META_APP_ID o META_APP_SECRET en mb-hub-backend",
-      });
-    }
-
-    const tokenParams = new URLSearchParams({
-      client_id: appId,
-      client_secret: appSecret,
-      code: String(code),
-    });
-
-    const tokenRes = await fetch(
-      `https://graph.facebook.com/${GRAPH_VERSION}/oauth/access_token?${tokenParams.toString()}`,
-    );
-    const tokenData = await tokenRes.json();
-
-    if (!tokenRes.ok || !tokenData.access_token) {
-      return res.status(400).json({
-        ok: false,
-        error:
-          tokenData?.error?.message ||
-          "Meta rechazó el intercambio del código OAuth (code expirado o inválido)",
-      });
-    }
-
-    const accessToken = tokenData.access_token;
-
-    const subRes = await fetch(
-      `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(wabaId)}/subscribed_apps`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${accessToken}` },
-      },
-    );
-    const subData = await subRes.json().catch(() => ({}));
-    if (!subRes.ok || !subData.success) {
-      console.warn("[EMBEDDED SIGNUP] Aviso al suscribir WABA:", subData);
-    }
-
-    const { baseUrl, adminKey } = getChatbotConfig();
-    const vincularRes = await fetch(`${baseUrl}/api/tenants/vincular`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-admin-key": adminKey,
-      },
-      body: JSON.stringify({
-        rubro,
-        empresaId: Number(empresaId),
-        nombreMostrar: nombreMostrar || `${rubro}-${empresaId}`,
-        phoneNumberId: String(phoneNumberId),
-        wabaId: String(wabaId),
-        accessToken,
-        adminPhone: adminPhone || undefined,
-      }),
-    });
-
-    const vincularData = await vincularRes.json();
-    if (!vincularRes.ok || !vincularData.ok) {
-      return res.status(vincularRes.status).json({
-        ok: false,
-        error:
-          vincularData.error ||
-          "Error al guardar el tenant en mb-chatbot-motor",
-      });
-    }
-
-    return res.status(201).json({
-      ok: true,
-      webhookSubscribed: Boolean(subData.success),
-      tenant: sanitizeTenant(vincularData.tenant),
-    });
   } catch (error) {
     return res.status(500).json({ ok: false, error: error.message });
   }

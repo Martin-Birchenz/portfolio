@@ -4,6 +4,7 @@ import PortfolioHome from "./pages/PortfolioHome";
 import LegalPage from "./pages/LegalPage";
 import LoginPage from "./pages/LoginPage";
 import PanelPage from "./pages/PanelPage";
+import ConectarWhatsappPage from "./pages/ConectarWhatsappPage";
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -43,6 +44,7 @@ export default function App() {
             element={<LegalPage docKey="deletion" />}
           />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/conectar-whatsapp" element={<ConectarWhatsappPage />} />
 
           {/* Zona Privada Autenticada */}
           <Route
