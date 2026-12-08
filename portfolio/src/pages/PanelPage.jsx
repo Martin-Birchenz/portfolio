@@ -64,6 +64,27 @@ export default function PanelPage() {
   const [presupuesto, setPresupuesto] = useState([]);
   const [movimientos, setMovimientos] = useState([]);
 
+  // Estados Inbox Conversaciones & Templates
+  const [selectedTenantKey, setSelectedTenantKey] = useState("");
+  const [conversaciones, setConversaciones] = useState([]);
+  const [loadingConvs, setLoadingConvs] = useState(false);
+  const [selectedTelefono, setSelectedTelefono] = useState("");
+  const [chatMensajes, setChatMensajes] = useState([]);
+  const [loadingChat, setLoadingChat] = useState(false);
+  const [textoRespuesta, setTextoRespuesta] = useState("");
+  const [pausarBotAlResponder, setPausarBotAlResponder] = useState(true);
+  const [enviandoMsg, setEnviandoMsg] = useState(false);
+
+  const [templates, setTemplates] = useState([]);
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+  const [creandoTemplate, setCreandoTemplate] = useState(false);
+  const [nuevoTemplate, setNuevoTemplate] = useState({
+    name: "",
+    category: "UTILITY",
+    language: "es_AR",
+    bodyText: "",
+  });
+
   // Filtros CRM y Finanzas
   const [filtroEstado, setFiltroEstado] = useState("TODOS");
   const [filtroVertical, setFiltroVertical] = useState("TODAS");
@@ -143,8 +164,14 @@ export default function PanelPage() {
 
     try {
       const tRes = await hubApi.getTenants();
-      setTenants(tRes.tenants || []);
+      const list = tRes.tenants || [];
+      setTenants(list);
       setTenantsError("");
+      if (list.length > 0 && !selectedTenantKey) {
+        const first = list[0];
+        const empId = first.empresaId ?? first.empresa_id;
+        setSelectedTenantKey(`${first.rubro}:${empId}`);
+      }
     } catch (err) {
       setTenantsError(err.message);
     } finally {
@@ -155,6 +182,155 @@ export default function PanelPage() {
   useEffect(() => {
     cargarTodo();
   }, []);
+
+  // Tenant seleccionado para Conversaciones y Templates
+  const selectedTenant = useMemo(() => {
+    if (!selectedTenantKey) return null;
+    const [rubro, empIdStr] = selectedTenantKey.split(":");
+    return (
+      tenants.find(
+        (t) =>
+          t.rubro === rubro && String(t.empresaId ?? t.empresa_id) === empIdStr,
+      ) || null
+    );
+  }, [tenants, selectedTenantKey]);
+
+  // Cargar conversaciones al entrar a la pestaña o cambiar tenant
+  async function cargarConversaciones(tenantObj = selectedTenant) {
+    if (!tenantObj) return;
+    const empId = tenantObj.empresaId ?? tenantObj.empresa_id;
+    setLoadingConvs(true);
+    try {
+      const res = await hubApi.getConversaciones(tenantObj.rubro, empId);
+      setConversaciones(res.conversaciones || res.data || []);
+    } catch (err) {
+      showToast("danger", err.message);
+    } finally {
+      setLoadingConvs(false);
+    }
+  }
+
+  async function cargarChat(telefono, tenantObj = selectedTenant) {
+    if (!tenantObj || !telefono) return;
+    const empId = tenantObj.empresaId ?? tenantObj.empresa_id;
+    setSelectedTelefono(telefono);
+    setLoadingChat(true);
+    try {
+      const res = await hubApi.getChatMensajes(
+        tenantObj.rubro,
+        empId,
+        telefono,
+      );
+      setChatMensajes(res.mensajes || res.messages || res.data || []);
+    } catch (err) {
+      showToast("danger", err.message);
+    } finally {
+      setLoadingChat(false);
+    }
+  }
+
+  async function handleEnviarMensajeWa(e) {
+    e.preventDefault();
+    if (!selectedTenant || !selectedTelefono || !textoRespuesta.trim()) return;
+    const empId = selectedTenant.empresaId ?? selectedTenant.empresa_id;
+    setEnviandoMsg(true);
+    try {
+      await hubApi.enviarMensajeWa({
+        rubro: selectedTenant.rubro,
+        empresaId: Number(empId),
+        telefono: selectedTelefono,
+        texto: textoRespuesta.trim(),
+        pausarBot: pausarBotAlResponder,
+      });
+      setTextoRespuesta("");
+      await cargarChat(selectedTelefono, selectedTenant);
+      await cargarConversaciones(selectedTenant);
+      showToast(
+        "success",
+        pausarBotAlResponder
+          ? "Mensaje enviado (bot pausado para este contacto)"
+          : "Mensaje enviado por WhatsApp",
+      );
+    } catch (err) {
+      showToast("danger", err.message);
+    } finally {
+      setEnviandoMsg(false);
+    }
+  }
+
+  async function handleReactivarBotContacto() {
+    if (!selectedTenant || !selectedTelefono) return;
+    const empId = selectedTenant.empresaId ?? selectedTenant.empresa_id;
+    try {
+      await hubApi.resolverHandoff({
+        rubro: selectedTenant.rubro,
+        empresaId: Number(empId),
+        telefono: selectedTelefono,
+      });
+      showToast("success", "Bot reactivado para este contacto");
+    } catch (err) {
+      showToast("danger", err.message);
+    }
+  }
+
+  // Cargar templates al entrar a la pestaña o cambiar tenant
+  async function cargarTemplates(tenantObj = selectedTenant) {
+    if (!tenantObj) return;
+    const empId = tenantObj.empresaId ?? tenantObj.empresa_id;
+    setLoadingTemplates(true);
+    try {
+      const res = await hubApi.getTemplates(tenantObj.rubro, empId);
+      setTemplates(res.templates || res.data || []);
+    } catch (err) {
+      showToast("danger", err.message);
+    } finally {
+      setLoadingTemplates(false);
+    }
+  }
+
+  async function handleCrearTemplate(e) {
+    e.preventDefault();
+    if (!selectedTenant) return;
+    const empId = selectedTenant.empresaId ?? selectedTenant.empresa_id;
+    setCreandoTemplate(true);
+    try {
+      const cleanName = nuevoTemplate.name
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "_");
+      await hubApi.createTemplate({
+        rubro: selectedTenant.rubro,
+        empresaId: Number(empId),
+        name: cleanName,
+        category: nuevoTemplate.category,
+        language: nuevoTemplate.language,
+        bodyText: nuevoTemplate.bodyText.trim(),
+      });
+      setNuevoTemplate({
+        name: "",
+        category: "UTILITY",
+        language: "es_AR",
+        bodyText: "",
+      });
+      await cargarTemplates(selectedTenant);
+      showToast("success", "Plantilla enviada a Meta para aprobación");
+    } catch (err) {
+      showToast("danger", err.message);
+    } finally {
+      setCreandoTemplate(false);
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === "conversaciones" && selectedTenant) {
+      setSelectedTelefono("");
+      setChatMensajes([]);
+      cargarConversaciones(selectedTenant);
+    }
+    if (activeTab === "templates" && selectedTenant) {
+      cargarTemplates(selectedTenant);
+    }
+  }, [activeTab, selectedTenantKey]);
 
   // --- HANDLERS VERTICALES & SIMULADOR ---
   async function handleUpdateVertical(id, patch) {
@@ -513,6 +689,20 @@ export default function PanelPage() {
           subtitle: "Conexión Meta Tech Provider (Embedded Signup) y motor IA",
           icon: "bi-whatsapp",
           badge: `${tenants.length}`,
+        },
+        {
+          id: "conversaciones",
+          label: "Conversaciones",
+          subtitle:
+            "Inbox en vivo de WhatsApp, respuestas manuales y control de handoff",
+          icon: "bi-chat-dots-fill",
+        },
+        {
+          id: "templates",
+          label: "Templates WA",
+          subtitle:
+            "Creación y estado de aprobación de plantillas en WhatsApp Business",
+          icon: "bi-file-earmark-text-fill",
         },
       ],
     },
@@ -1471,7 +1661,755 @@ export default function PanelPage() {
               )}
 
               {/* ========================================================= */}
-              {/* 3. CRM PROSPECCIÓN B2B                                    */}
+              {/* 3. BOTS & TENANTS (CON EMBEDDED SIGNUP)                   */}
+              {/* ========================================================= */}
+              {activeTab === "bots" && (
+                <div className="d-flex flex-column gap-4">
+                  {tenantsError && (
+                    <div className="alert alert-warning small font-mono mb-0">
+                      Aviso motor chatbot: {tenantsError}
+                    </div>
+                  )}
+
+                  {/* Flujo Automático Tech Provider */}
+                  <EmbeddedSignupCard
+                    rubros={RUBROS_BOT}
+                    onSuccess={async () => {
+                      const tRes = await hubApi.getTenants();
+                      setTenants(tRes.tenants || []);
+                      showToast(
+                        "success",
+                        "WhatsApp vinculado y webhook suscrito automáticamente",
+                      );
+                    }}
+                    onError={(msg) => showToast("danger", msg)}
+                  />
+
+                  {/* Alta Manual Colapsable */}
+                  <div
+                    className="card border-secondary border-opacity-25 p-3 rounded-3"
+                    style={{ backgroundColor: "#11161f" }}
+                  >
+                    <div className="d-flex justify-content-between align-items-center">
+                      <div>
+                        <h6 className="fw-bold text-white mb-0">
+                          Vinculación Manual (Modo Avanzado / Contingencia)
+                        </h6>
+                        <span className="text-secondary small font-mono">
+                          Usalo solo si ya tenés Phone Number ID, WABA ID y
+                          Token permanente
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm font-mono"
+                        onClick={() => setShowManualTenant(!showManualTenant)}
+                      >
+                        {showManualTenant
+                          ? "Ocultar formulario ▲"
+                          : "Mostrar formulario ▼"}
+                      </button>
+                    </div>
+
+                    {showManualTenant && (
+                      <form
+                        onSubmit={handleVincularTenant}
+                        className="row g-2 mt-3 pt-3 border-top border-secondary border-opacity-25"
+                      >
+                        <div className="col-md-2">
+                          <select
+                            className="form-select form-select-sm bg-dark text-light border-secondary"
+                            value={nuevoTenant.rubro}
+                            onChange={(e) =>
+                              setNuevoTenant({
+                                ...nuevoTenant,
+                                rubro: e.target.value,
+                              })
+                            }
+                          >
+                            {RUBROS_BOT.map((r) => (
+                              <option key={r.value} value={r.value}>
+                                {r.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="col-md-2">
+                          <input
+                            type="number"
+                            placeholder="ID Empresa / Club *"
+                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            value={nuevoTenant.empresaId}
+                            onChange={(e) =>
+                              setNuevoTenant({
+                                ...nuevoTenant,
+                                empresaId: e.target.value,
+                              })
+                            }
+                            required
+                          />
+                        </div>
+                        <div className="col-md-2">
+                          <input
+                            type="text"
+                            placeholder="Nombre Comercial *"
+                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            value={nuevoTenant.nombreMostrar}
+                            onChange={(e) =>
+                              setNuevoTenant({
+                                ...nuevoTenant,
+                                nombreMostrar: e.target.value,
+                              })
+                            }
+                            required
+                          />
+                        </div>
+                        <div className="col-md-2">
+                          <input
+                            type="text"
+                            placeholder="Phone Number ID (Meta) *"
+                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            value={nuevoTenant.phoneNumberId}
+                            onChange={(e) =>
+                              setNuevoTenant({
+                                ...nuevoTenant,
+                                phoneNumberId: e.target.value,
+                              })
+                            }
+                            required
+                          />
+                        </div>
+                        <div className="col-md-2">
+                          <input
+                            type="text"
+                            placeholder="WABA ID (opcional)"
+                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            value={nuevoTenant.wabaId}
+                            onChange={(e) =>
+                              setNuevoTenant({
+                                ...nuevoTenant,
+                                wabaId: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                        <div className="col-md-2">
+                          <button
+                            type="submit"
+                            className="btn btn-primary btn-sm w-100 fw-semibold"
+                          >
+                            Vincular Tenant
+                          </button>
+                        </div>
+                        <div className="col-12">
+                          <input
+                            type="password"
+                            placeholder="Access Token permanente de Meta (se envía cifrado al backend y nunca vuelve al frontend)"
+                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            value={nuevoTenant.accessToken}
+                            onChange={(e) =>
+                              setNuevoTenant({
+                                ...nuevoTenant,
+                                accessToken: e.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                      </form>
+                    )}
+                  </div>
+
+                  {/* Tabla de Tenants */}
+                  <div
+                    className="card border-secondary border-opacity-25 p-3 rounded-3"
+                    style={{ backgroundColor: "#11161f" }}
+                  >
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <h5 className="fw-bold text-white mb-0">
+                        Tenants Configurados en mb-chatbot-motor
+                      </h5>
+                      <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-mono">
+                        Total: {tenants.length}
+                      </span>
+                    </div>
+                    <div className="table-responsive">
+                      <table className="table table-dark table-hover align-middle small font-mono mb-0">
+                        <thead>
+                          <tr className="text-secondary">
+                            <th>Rubro</th>
+                            <th>Empresa ID</th>
+                            <th>Nombre Comercial</th>
+                            <th>Phone Number ID</th>
+                            <th>Token Meta</th>
+                            <th>Estado</th>
+                            <th className="text-end">Acción</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {tenants.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan="7"
+                                className="text-center text-secondary py-4"
+                              >
+                                No hay tenants registrados o el motor está
+                                despertando.
+                              </td>
+                            </tr>
+                          ) : (
+                            tenants.map((t, idx) => (
+                              <tr key={idx}>
+                                <td className="text-primary fw-semibold">
+                                  {t.rubro}
+                                </td>
+                                <td>{t.empresaId ?? t.empresa_id}</td>
+                                <td className="text-white fw-bold">
+                                  {t.nombreMostrar || t.nombre_mostrar || "—"}
+                                </td>
+                                <td>{t.phoneNumberId || t.phone_number_id}</td>
+                                <td>
+                                  {t.hasToken ? (
+                                    <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                                      Configurado
+                                    </span>
+                                  ) : (
+                                    <span className="badge bg-secondary">
+                                      Token Global
+                                    </span>
+                                  )}
+                                </td>
+                                <td>
+                                  <span
+                                    className={`badge ${
+                                      t.estado === "activo"
+                                        ? "bg-success"
+                                        : "bg-warning text-dark"
+                                    }`}
+                                  >
+                                    {t.estado}
+                                  </span>
+                                </td>
+                                <td className="text-end">
+                                  <button
+                                    className="btn btn-sm btn-outline-light"
+                                    onClick={() => handleToggleEstadoTenant(t)}
+                                  >
+                                    {t.estado === "activo"
+                                      ? "Pausar"
+                                      : "Activar"}
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ========================================================= */}
+              {/* 4. INBOX DE CONVERSACIONES (whatsapp_business_messaging)  */}
+              {/* ========================================================= */}
+              {activeTab === "conversaciones" && (
+                <div className="d-flex flex-column gap-3">
+                  {/* Selector de Tenant */}
+                  <div
+                    className="card border-secondary border-opacity-25 p-3 rounded-3 d-flex flex-md-row align-items-md-center justify-content-between gap-3"
+                    style={{ backgroundColor: "#11161f" }}
+                  >
+                    <div className="d-flex flex-wrap align-items-center gap-2">
+                      <span className="small text-secondary font-mono">
+                        TENANT ACTIVO:
+                      </span>
+                      <select
+                        className="form-select form-select-sm bg-dark text-light border-secondary w-auto font-mono"
+                        value={selectedTenantKey}
+                        onChange={(e) => setSelectedTenantKey(e.target.value)}
+                      >
+                        {tenants.length === 0 && (
+                          <option value="">Sin tenants vinculados</option>
+                        )}
+                        {tenants.map((t, idx) => {
+                          const empId = t.empresaId ?? t.empresa_id;
+                          const key = `${t.rubro}:${empId}`;
+                          return (
+                            <option key={idx} value={key}>
+                              [{t.rubro}]{" "}
+                              {t.nombreMostrar ||
+                                t.nombre_mostrar ||
+                                `ID ${empId}`}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary btn-sm font-mono"
+                      disabled={!selectedTenant || loadingConvs}
+                      onClick={() => cargarConversaciones(selectedTenant)}
+                    >
+                      {loadingConvs
+                        ? "Actualizando..."
+                        : "↻ Actualizar bandeja"}
+                    </button>
+                  </div>
+
+                  {/* Vista Split: Lista de Chats + Hilo de Mensajes */}
+                  <div className="row g-3">
+                    {/* Columna Izquierda: Contactos */}
+                    <div className="col-lg-4">
+                      <div
+                        className="card border-secondary border-opacity-25 rounded-3 overflow-hidden h-100"
+                        style={{
+                          backgroundColor: "#11161f",
+                          minHeight: "480px",
+                        }}
+                      >
+                        <div className="p-3 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                          <span className="fw-bold text-white small font-mono">
+                            CONVERSACIONES ({conversaciones.length})
+                          </span>
+                        </div>
+                        <div
+                          className="list-group list-group-flush overflow-auto"
+                          style={{ maxHeight: "520px" }}
+                        >
+                          {conversaciones.length === 0 ? (
+                            <div className="p-4 text-center text-secondary small font-mono">
+                              No hay conversaciones registradas para este
+                              tenant.
+                            </div>
+                          ) : (
+                            conversaciones.map((c, idx) => {
+                              const tel =
+                                c.cliente_telefono || c.telefono || "";
+                              const active = selectedTelefono === tel;
+                              return (
+                                <button
+                                  key={idx}
+                                  type="button"
+                                  onClick={() => cargarChat(tel)}
+                                  className={`list-group-item list-group-item-action border-secondary border-opacity-25 text-start p-3 ${
+                                    active
+                                      ? "bg-primary bg-opacity-25 text-white"
+                                      : "bg-transparent text-light"
+                                  }`}
+                                >
+                                  <div className="d-flex justify-content-between align-items-center mb-1">
+                                    <span className="fw-bold small">
+                                      {c.cliente_nombre || tel}
+                                    </span>
+                                    <span
+                                      className="text-secondary font-mono"
+                                      style={{ fontSize: "10px" }}
+                                    >
+                                      {c.ultima_fecha || c.created_at
+                                        ? String(
+                                            c.ultima_fecha || c.created_at,
+                                          ).slice(0, 16)
+                                        : ""}
+                                    </span>
+                                  </div>
+                                  <div className="text-secondary small font-mono mb-1">
+                                    +{tel}
+                                  </div>
+                                  <div className="text-truncate small opacity-75">
+                                    {c.ultimo_mensaje || c.contenido || "—"}
+                                  </div>
+                                </button>
+                              );
+                            })
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Columna Derecha: Hilo del Chat */}
+                    <div className="col-lg-8">
+                      <div
+                        className="card border-secondary border-opacity-25 rounded-3 d-flex flex-column justify-content-between h-100"
+                        style={{
+                          backgroundColor: "#11161f",
+                          minHeight: "480px",
+                        }}
+                      >
+                        {!selectedTelefono ? (
+                          <div className="m-auto text-center text-secondary p-4 font-mono small">
+                            Seleccioná una conversación de la izquierda para ver
+                            los mensajes y responder por WhatsApp.
+                          </div>
+                        ) : (
+                          <>
+                            {/* Header del Chat */}
+                            <div className="p-3 border-bottom border-secondary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                              <div>
+                                <div className="fw-bold text-white font-mono">
+                                  +{selectedTelefono}
+                                </div>
+                                <small className="text-secondary font-mono">
+                                  Mensajería en vivo vía Meta Cloud API
+                                </small>
+                              </div>
+                              <div className="d-flex gap-2">
+                                <button
+                                  type="button"
+                                  className="btn btn-outline-secondary btn-sm font-mono"
+                                  onClick={() => cargarChat(selectedTelefono)}
+                                >
+                                  ↻ Refrescar chat
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-outline-success btn-sm font-mono"
+                                  onClick={handleReactivarBotContacto}
+                                >
+                                  ▶ Reactivar Bot IA
+                                </button>
+                              </div>
+                            </div>
+
+                            {/* Burbujas de mensajes */}
+                            <div
+                              className="p-3 overflow-auto flex-grow-1 d-flex flex-column gap-2"
+                              style={{
+                                maxHeight: "380px",
+                                backgroundColor: "#0a0d14",
+                              }}
+                            >
+                              {loadingChat ? (
+                                <div className="text-center text-secondary small font-mono my-auto">
+                                  Cargando historial...
+                                </div>
+                              ) : chatMensajes.length === 0 ? (
+                                <div className="text-center text-secondary small font-mono my-auto">
+                                  Sin mensajes en este hilo.
+                                </div>
+                              ) : (
+                                chatMensajes.map((m, i) => {
+                                  const isOut =
+                                    String(m.direccion).toUpperCase() === "OUT";
+                                  return (
+                                    <div
+                                      key={m.id || i}
+                                      className={`d-flex flex-column ${
+                                        isOut
+                                          ? "align-items-end"
+                                          : "align-items-start"
+                                      }`}
+                                    >
+                                      <div
+                                        className={`px-3 py-2 rounded-3 small ${
+                                          isOut
+                                            ? "bg-success bg-opacity-25 border border-success border-opacity-50 text-white"
+                                            : "bg-dark border border-secondary border-opacity-50 text-light"
+                                        }`}
+                                        style={{
+                                          maxWidth: "78%",
+                                          whiteSpace: "pre-wrap",
+                                        }}
+                                      >
+                                        {m.contenido}
+                                      </div>
+                                      <span
+                                        className="text-secondary font-mono mt-1"
+                                        style={{ fontSize: "10px" }}
+                                      >
+                                        {isOut ? "Enviado" : "Cliente"} •{" "}
+                                        {m.created_at
+                                          ? String(m.created_at).slice(11, 16)
+                                          : ""}
+                                      </span>
+                                    </div>
+                                  );
+                                })
+                              )}
+                            </div>
+
+                            {/* Input de Respuesta */}
+                            <form
+                              onSubmit={handleEnviarMensajeWa}
+                              className="p-3 border-top border-secondary border-opacity-25"
+                            >
+                              <div className="d-flex gap-2 mb-2">
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm bg-dark text-light border-secondary"
+                                  placeholder="Escribí una respuesta para enviar por WhatsApp..."
+                                  value={textoRespuesta}
+                                  onChange={(e) =>
+                                    setTextoRespuesta(e.target.value)
+                                  }
+                                  disabled={enviandoMsg}
+                                />
+                                <button
+                                  type="submit"
+                                  className="btn btn-success btn-sm px-4 fw-semibold font-mono"
+                                  disabled={
+                                    enviandoMsg || !textoRespuesta.trim()
+                                  }
+                                >
+                                  {enviandoMsg ? "Enviando..." : "Enviar"}
+                                </button>
+                              </div>
+                              <label className="form-check-label d-flex align-items-center gap-2 small text-secondary font-mono">
+                                <input
+                                  type="checkbox"
+                                  className="form-check-input"
+                                  checked={pausarBotAlResponder}
+                                  onChange={(e) =>
+                                    setPausarBotAlResponder(e.target.checked)
+                                  }
+                                />
+                                Pausar respuestas automáticas del bot para este
+                                cliente al intervenir manualmente
+                              </label>
+                            </form>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ========================================================= */}
+              {/* 5. TEMPLATES WHATSAPP (whatsapp_business_management)      */}
+              {/* ========================================================= */}
+              {activeTab === "templates" && (
+                <div className="d-flex flex-column gap-4">
+                  {/* Selector de Tenant + Formulario Crear Template */}
+                  <div
+                    className="card border-secondary border-opacity-25 p-3 rounded-3"
+                    style={{ backgroundColor: "#11161f" }}
+                  >
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                      <div>
+                        <h5 className="fw-bold text-white mb-0">
+                          Crear Nueva Plantilla de Mensaje (Meta)
+                        </h5>
+                        <span className="text-secondary small font-mono">
+                          Sincronizado directo con la WABA del cliente mediante
+                          Graph API
+                        </span>
+                      </div>
+
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="small text-secondary font-mono">
+                          WABA TENANT:
+                        </span>
+                        <select
+                          className="form-select form-select-sm bg-dark text-light border-secondary w-auto font-mono"
+                          value={selectedTenantKey}
+                          onChange={(e) => setSelectedTenantKey(e.target.value)}
+                        >
+                          {tenants.length === 0 && (
+                            <option value="">Sin tenants vinculados</option>
+                          )}
+                          {tenants.map((t, idx) => {
+                            const empId = t.empresaId ?? t.empresa_id;
+                            const key = `${t.rubro}:${empId}`;
+                            return (
+                              <option key={idx} value={key}>
+                                [{t.rubro}]{" "}
+                                {t.nombreMostrar ||
+                                  t.nombre_mostrar ||
+                                  `ID ${empId}`}
+                              </option>
+                            );
+                          })}
+                        </select>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleCrearTemplate} className="row g-3">
+                      <div className="col-md-4">
+                        <label className="form-label small text-secondary font-mono mb-1">
+                          NOMBRE DE PLANTILLA (minúsculas y _) *
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="ej. recordatorio_cuota_vencida"
+                          className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
+                          value={nuevoTemplate.name}
+                          onChange={(e) =>
+                            setNuevoTemplate({
+                              ...nuevoTemplate,
+                              name: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </div>
+
+                      <div className="col-md-4">
+                        <label className="form-label small text-secondary font-mono mb-1">
+                          CATEGORÍA META *
+                        </label>
+                        <select
+                          className="form-select form-select-sm bg-dark text-light border-secondary font-mono"
+                          value={nuevoTemplate.category}
+                          onChange={(e) =>
+                            setNuevoTemplate({
+                              ...nuevoTemplate,
+                              category: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="UTILITY">
+                            UTILITY (Utilidad / Recordatorios)
+                          </option>
+                          <option value="MARKETING">
+                            MARKETING (Promociones / Campañas)
+                          </option>
+                        </select>
+                      </div>
+
+                      <div className="col-md-4">
+                        <label className="form-label small text-secondary font-mono mb-1">
+                          IDIOMA *
+                        </label>
+                        <select
+                          className="form-select form-select-sm bg-dark text-light border-secondary font-mono"
+                          value={nuevoTemplate.language}
+                          onChange={(e) =>
+                            setNuevoTemplate({
+                              ...nuevoTemplate,
+                              language: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="es_AR">
+                            Español Argentina (es_AR)
+                          </option>
+                          <option value="es">Español General (es)</option>
+                          <option value="en_US">Inglés (en_US)</option>
+                        </select>
+                      </div>
+
+                      <div className="col-12">
+                        <label className="form-label small text-secondary font-mono mb-1">
+                          CUERPO DEL MENSAJE (usá {"{{1}}"}, {"{{2}}"} para
+                          variables dinámicas) *
+                        </label>
+                        <textarea
+                          rows="3"
+                          placeholder="Hola {{1}}, te recordamos que tu cuota de {{2}} vence el día {{3}}. Podés abonar desde nuestro portal."
+                          className="form-control form-control-sm bg-dark text-light border-secondary"
+                          value={nuevoTemplate.bodyText}
+                          onChange={(e) =>
+                            setNuevoTemplate({
+                              ...nuevoTemplate,
+                              bodyText: e.target.value,
+                            })
+                          }
+                          required
+                        />
+                      </div>
+
+                      <div className="col-12 d-flex justify-content-end">
+                        <button
+                          type="submit"
+                          className="btn btn-primary btn-sm px-4 fw-semibold font-mono"
+                          disabled={creandoTemplate || !selectedTenant}
+                        >
+                          {creandoTemplate
+                            ? "Enviando a Meta..."
+                            : "+ Crear Template en Meta"}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                  {/* Listado de Templates de la WABA */}
+                  <div
+                    className="card border-secondary border-opacity-25 p-3 rounded-3"
+                    style={{ backgroundColor: "#11161f" }}
+                  >
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                      <h5 className="fw-bold text-white mb-0">
+                        Plantillas Registradas en la Cuenta Comercial (WABA)
+                      </h5>
+                      <button
+                        type="button"
+                        className="btn btn-outline-secondary btn-sm font-mono"
+                        disabled={!selectedTenant || loadingTemplates}
+                        onClick={() => cargarTemplates(selectedTenant)}
+                      >
+                        {loadingTemplates
+                          ? "Consultando Meta..."
+                          : "↻ Sincronizar estados"}
+                      </button>
+                    </div>
+
+                    <div className="table-responsive">
+                      <table className="table table-dark table-hover align-middle small font-mono mb-0">
+                        <thead>
+                          <tr className="text-secondary">
+                            <th>Nombre</th>
+                            <th>Categoría</th>
+                            <th>Idioma</th>
+                            <th>Estado Meta</th>
+                            <th>Vista previa cuerpo</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {templates.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan="5"
+                                className="text-center text-secondary py-4"
+                              >
+                                No se encontraron templates o el tenant no tiene
+                                WABA ID configurado.
+                              </td>
+                            </tr>
+                          ) : (
+                            templates.map((tpl, idx) => {
+                              const st = String(tpl.status || "").toUpperCase();
+                              const badgeClass =
+                                st === "APPROVED"
+                                  ? "bg-success"
+                                  : st === "REJECTED"
+                                    ? "bg-danger"
+                                    : "bg-warning text-dark";
+                              const bodyComp = (tpl.components || []).find(
+                                (c) => c.type === "BODY",
+                              );
+                              return (
+                                <tr key={tpl.id || idx}>
+                                  <td className="text-white fw-bold">
+                                    {tpl.name}
+                                  </td>
+                                  <td>{tpl.category}</td>
+                                  <td>{tpl.language}</td>
+                                  <td>
+                                    <span className={`badge ${badgeClass}`}>
+                                      {st || "UNKNOWN"}
+                                    </span>
+                                  </td>
+                                  <td
+                                    className="text-secondary text-truncate"
+                                    style={{ maxWidth: "340px" }}
+                                  >
+                                    {bodyComp?.text || tpl.bodyText || "—"}
+                                  </td>
+                                </tr>
+                              );
+                            })
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ========================================================= */}
+              {/* 6. CRM PROSPECCIÓN B2B                                    */}
               {/* ========================================================= */}
               {activeTab === "crm" && (
                 <div className="d-flex flex-column gap-4">
@@ -1810,256 +2748,7 @@ export default function PanelPage() {
               )}
 
               {/* ========================================================= */}
-              {/* 4. BOTS & TENANTS (CON EMBEDDED SIGNUP)                   */}
-              {/* ========================================================= */}
-              {activeTab === "bots" && (
-                <div className="d-flex flex-column gap-4">
-                  {tenantsError && (
-                    <div className="alert alert-warning small font-mono mb-0">
-                      Aviso motor chatbot: {tenantsError}
-                    </div>
-                  )}
-
-                  {/* Flujo Automático Tech Provider */}
-                  <EmbeddedSignupCard
-                    rubros={RUBROS_BOT}
-                    onSuccess={async () => {
-                      const tRes = await hubApi.getTenants();
-                      setTenants(tRes.tenants || []);
-                      showToast(
-                        "success",
-                        "WhatsApp vinculado y webhook suscrito automáticamente",
-                      );
-                    }}
-                    onError={(msg) => showToast("danger", msg)}
-                  />
-
-                  {/* Alta Manual Colapsable */}
-                  <div
-                    className="card border-secondary border-opacity-25 p-3 rounded-3"
-                    style={{ backgroundColor: "#11161f" }}
-                  >
-                    <div className="d-flex justify-content-between align-items-center">
-                      <div>
-                        <h6 className="fw-bold text-white mb-0">
-                          Vinculación Manual (Modo Avanzado / Contingencia)
-                        </h6>
-                        <span className="text-secondary small font-mono">
-                          Usalo solo si ya tenés Phone Number ID, WABA ID y
-                          Token permanente
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn-outline-secondary btn-sm font-mono"
-                        onClick={() => setShowManualTenant(!showManualTenant)}
-                      >
-                        {showManualTenant
-                          ? "Ocultar formulario ▲"
-                          : "Mostrar formulario ▼"}
-                      </button>
-                    </div>
-
-                    {showManualTenant && (
-                      <form
-                        onSubmit={handleVincularTenant}
-                        className="row g-2 mt-3 pt-3 border-top border-secondary border-opacity-25"
-                      >
-                        <div className="col-md-2">
-                          <select
-                            className="form-select form-select-sm bg-dark text-light border-secondary"
-                            value={nuevoTenant.rubro}
-                            onChange={(e) =>
-                              setNuevoTenant({
-                                ...nuevoTenant,
-                                rubro: e.target.value,
-                              })
-                            }
-                          >
-                            {RUBROS_BOT.map((r) => (
-                              <option key={r.value} value={r.value}>
-                                {r.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                        <div className="col-md-2">
-                          <input
-                            type="number"
-                            placeholder="ID Empresa / Club *"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
-                            value={nuevoTenant.empresaId}
-                            onChange={(e) =>
-                              setNuevoTenant({
-                                ...nuevoTenant,
-                                empresaId: e.target.value,
-                              })
-                            }
-                            required
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <input
-                            type="text"
-                            placeholder="Nombre Comercial *"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
-                            value={nuevoTenant.nombreMostrar}
-                            onChange={(e) =>
-                              setNuevoTenant({
-                                ...nuevoTenant,
-                                nombreMostrar: e.target.value,
-                              })
-                            }
-                            required
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <input
-                            type="text"
-                            placeholder="Phone Number ID (Meta) *"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
-                            value={nuevoTenant.phoneNumberId}
-                            onChange={(e) =>
-                              setNuevoTenant({
-                                ...nuevoTenant,
-                                phoneNumberId: e.target.value,
-                              })
-                            }
-                            required
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <input
-                            type="text"
-                            placeholder="WABA ID (opcional)"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
-                            value={nuevoTenant.wabaId}
-                            onChange={(e) =>
-                              setNuevoTenant({
-                                ...nuevoTenant,
-                                wabaId: e.target.value,
-                              })
-                            }
-                          />
-                        </div>
-                        <div className="col-md-2">
-                          <button
-                            type="submit"
-                            className="btn btn-primary btn-sm w-100 fw-semibold"
-                          >
-                            Vincular Tenant
-                          </button>
-                        </div>
-                        <div className="col-12">
-                          <input
-                            type="password"
-                            placeholder="Access Token permanente de Meta (se envía cifrado al backend y nunca vuelve al frontend)"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
-                            value={nuevoTenant.accessToken}
-                            onChange={(e) =>
-                              setNuevoTenant({
-                                ...nuevoTenant,
-                                accessToken: e.target.value,
-                              })
-                            }
-                          />
-                        </div>
-                      </form>
-                    )}
-                  </div>
-
-                  {/* Tabla de Tenants */}
-                  <div
-                    className="card border-secondary border-opacity-25 p-3 rounded-3"
-                    style={{ backgroundColor: "#11161f" }}
-                  >
-                    <div className="d-flex justify-content-between align-items-center mb-3">
-                      <h5 className="fw-bold text-white mb-0">
-                        Tenants Configurados en mb-chatbot-motor
-                      </h5>
-                      <span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 font-mono">
-                        Total: {tenants.length}
-                      </span>
-                    </div>
-                    <div className="table-responsive">
-                      <table className="table table-dark table-hover align-middle small font-mono mb-0">
-                        <thead>
-                          <tr className="text-secondary">
-                            <th>Rubro</th>
-                            <th>Empresa ID</th>
-                            <th>Nombre Comercial</th>
-                            <th>Phone Number ID</th>
-                            <th>Token Meta</th>
-                            <th>Estado</th>
-                            <th className="text-end">Acción</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {tenants.length === 0 ? (
-                            <tr>
-                              <td
-                                colSpan="7"
-                                className="text-center text-secondary py-4"
-                              >
-                                No hay tenants registrados o el motor está
-                                despertando.
-                              </td>
-                            </tr>
-                          ) : (
-                            tenants.map((t, idx) => (
-                              <tr key={idx}>
-                                <td className="text-primary fw-semibold">
-                                  {t.rubro}
-                                </td>
-                                <td>{t.empresaId ?? t.empresa_id}</td>
-                                <td className="text-white fw-bold">
-                                  {t.nombreMostrar || t.nombre_mostrar || "—"}
-                                </td>
-                                <td>{t.phoneNumberId || t.phone_number_id}</td>
-                                <td>
-                                  {t.hasToken ? (
-                                    <span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                                      Configurado
-                                    </span>
-                                  ) : (
-                                    <span className="badge bg-secondary">
-                                      Token Global
-                                    </span>
-                                  )}
-                                </td>
-                                <td>
-                                  <span
-                                    className={`badge ${
-                                      t.estado === "activo"
-                                        ? "bg-success"
-                                        : "bg-warning text-dark"
-                                    }`}
-                                  >
-                                    {t.estado}
-                                  </span>
-                                </td>
-                                <td className="text-end">
-                                  <button
-                                    className="btn btn-sm btn-outline-light"
-                                    onClick={() => handleToggleEstadoTenant(t)}
-                                  >
-                                    {t.estado === "activo"
-                                      ? "Pausar"
-                                      : "Activar"}
-                                  </button>
-                                </td>
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ========================================================= */}
-              {/* 5. PLAYBOOK & SLA                                         */}
+              {/* 7. PLAYBOOK & SLA                                         */}
               {/* ========================================================= */}
               {activeTab === "playbook" && (
                 <div className="row g-4">
@@ -2172,7 +2861,7 @@ export default function PanelPage() {
               )}
 
               {/* ========================================================= */}
-              {/* 6. FINANZAS PERSONALES & SIMULADOR DE INDEPENDENCIA       */}
+              {/* 8. FINANZAS PERSONALES & SIMULADOR DE INDEPENDENCIA       */}
               {/* ========================================================= */}
               {activeTab === "finanzas" && (
                 <div className="d-flex flex-column gap-4">

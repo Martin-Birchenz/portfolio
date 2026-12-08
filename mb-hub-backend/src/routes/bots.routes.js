@@ -26,6 +26,7 @@ function sanitizeTenant(tenant) {
   };
 }
 
+// --- TENANTS ---
 router.get("/tenants", async (req, res) => {
   try {
     const { baseUrl, adminKey } = getChatbotConfig();
@@ -99,7 +100,32 @@ router.patch("/estado", async (req, res) => {
   }
 });
 
-// Intercambio OAuth de WhatsApp Embedded Signup (Tech Provider)
+router.post("/handoff/resolver", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const response = await fetch(`${baseUrl}/api/tenants/handoff/resolver`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-key": adminKey,
+      },
+      body: JSON.stringify(req.body || {}),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.error || "Error al reactivar bot para el contacto",
+      });
+    }
+
+    return res.json({ ok: true, ...data });
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// --- EMBEDDED SIGNUP (META TECH PROVIDER) ---
 router.post("/embedded-signup", async (req, res) => {
   try {
     const {
@@ -130,7 +156,6 @@ router.post("/embedded-signup", async (req, res) => {
       });
     }
 
-    // 1. Canjear el code de Embedded Signup por el access_token de negocio
     const tokenParams = new URLSearchParams({
       client_id: appId,
       client_secret: appSecret,
@@ -153,14 +178,11 @@ router.post("/embedded-signup", async (req, res) => {
 
     const accessToken = tokenData.access_token;
 
-    // 2. Suscribir nuestra App a los webhooks de la WABA del cliente
     const subRes = await fetch(
       `https://graph.facebook.com/${GRAPH_VERSION}/${encodeURIComponent(wabaId)}/subscribed_apps`,
       {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+        headers: { Authorization: `Bearer ${accessToken}` },
       },
     );
     const subData = await subRes.json().catch(() => ({}));
@@ -168,7 +190,6 @@ router.post("/embedded-signup", async (req, res) => {
       console.warn("[EMBEDDED SIGNUP] Aviso al suscribir WABA:", subData);
     }
 
-    // 3. Vincular el tenant en mb-chatbot-motor
     const { baseUrl, adminKey } = getChatbotConfig();
     const vincularRes = await fetch(`${baseUrl}/api/tenants/vincular`, {
       method: "POST",
@@ -202,6 +223,119 @@ router.post("/embedded-signup", async (req, res) => {
       webhookSubscribed: Boolean(subData.success),
       tenant: sanitizeTenant(vincularData.tenant),
     });
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// --- INBOX DE CONVERSACIONES (whatsapp_business_messaging) ---
+router.get("/mensajes/conversaciones", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const qs = new URLSearchParams(req.query).toString();
+    const response = await fetch(
+      `${baseUrl}/api/mensajes/conversaciones?${qs}`,
+      {
+        headers: { "x-admin-key": adminKey },
+      },
+    );
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.error || "Error al obtener conversaciones",
+      });
+    }
+    return res.json(data);
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+router.get("/mensajes/chat", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const qs = new URLSearchParams(req.query).toString();
+    const response = await fetch(`${baseUrl}/api/mensajes/chat?${qs}`, {
+      headers: { "x-admin-key": adminKey },
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.error || "Error al obtener historial del chat",
+      });
+    }
+    return res.json(data);
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+router.post("/mensajes/enviar", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const response = await fetch(`${baseUrl}/api/mensajes/enviar`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-key": adminKey,
+      },
+      body: JSON.stringify(req.body || {}),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.error || "Error al enviar mensaje por WhatsApp",
+      });
+    }
+    return res.json(data);
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+// --- GESTIÓN DE TEMPLATES (whatsapp_business_management) ---
+router.get("/templates", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const qs = new URLSearchParams(req.query).toString();
+    const response = await fetch(`${baseUrl}/api/templates?${qs}`, {
+      headers: { "x-admin-key": adminKey },
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.error || "Error al listar templates de Meta",
+      });
+    }
+    return res.json(data);
+  } catch (error) {
+    return res.status(500).json({ ok: false, error: error.message });
+  }
+});
+
+router.post("/templates", async (req, res) => {
+  try {
+    const { baseUrl, adminKey } = getChatbotConfig();
+    const response = await fetch(`${baseUrl}/api/templates`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-key": adminKey,
+      },
+      body: JSON.stringify(req.body || {}),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      return res.status(response.status).json({
+        ok: false,
+        error: data.error || "Error al crear template en Meta",
+      });
+    }
+    return res.status(201).json(data);
   } catch (error) {
     return res.status(500).json({ ok: false, error: error.message });
   }

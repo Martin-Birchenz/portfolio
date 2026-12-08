@@ -91,6 +91,47 @@ export const hubApi = {
       method: "PATCH",
       body: JSON.stringify(payload),
     }),
+  resolverHandoff: (payload) =>
+    request("/bots/handoff/resolver", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Inbox de Conversaciones (whatsapp_business_messaging)
+  getConversaciones: (rubro, empresaId) => {
+    const qs = new URLSearchParams({
+      rubro,
+      empresaId: String(empresaId),
+    }).toString();
+    return request(`/bots/mensajes/conversaciones?${qs}`);
+  },
+  getChatMensajes: (rubro, empresaId, telefono) => {
+    const qs = new URLSearchParams({
+      rubro,
+      empresaId: String(empresaId),
+      telefono: String(telefono),
+    }).toString();
+    return request(`/bots/mensajes/chat?${qs}`);
+  },
+  enviarMensajeWa: (payload) =>
+    request("/bots/mensajes/enviar", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Gestión de Templates (whatsapp_business_management)
+  getTemplates: (rubro, empresaId) => {
+    const qs = new URLSearchParams({
+      rubro,
+      empresaId: String(empresaId),
+    }).toString();
+    return request(`/bots/templates?${qs}`);
+  },
+  createTemplate: (payload) =>
+    request("/bots/templates", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   // Finanzas Personales & Independencia
   getFinanzas: () => request("/finanzas"),
