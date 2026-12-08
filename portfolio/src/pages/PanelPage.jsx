@@ -485,14 +485,26 @@ export default function PanelPage() {
   // --- HANDLERS BOTS & TENANTS ---
   async function handleVincularTenant(e) {
     e.preventDefault();
+    const empresaNum = Number(nuevoTenant.empresaId);
+    const phoneId = nuevoTenant.phoneNumberId.trim();
+    const nombre = nuevoTenant.nombreMostrar.trim();
+
+    if (!empresaNum || empresaNum < 1 || !nombre || !phoneId) {
+      showToast(
+        "danger",
+        "Completá ID Empresa válido, Nombre Comercial y Phone Number ID.",
+      );
+      return;
+    }
+
     try {
       await hubApi.vincularTenant({
         rubro: nuevoTenant.rubro,
-        empresaId: Number(nuevoTenant.empresaId),
-        nombreMostrar: nuevoTenant.nombreMostrar,
-        phoneNumberId: nuevoTenant.phoneNumberId,
-        wabaId: nuevoTenant.wabaId || undefined,
-        accessToken: nuevoTenant.accessToken || undefined,
+        empresaId: empresaNum,
+        nombreMostrar: nombre,
+        phoneNumberId: phoneId,
+        wabaId: nuevoTenant.wabaId.trim() || undefined,
+        accessToken: nuevoTenant.accessToken.trim() || undefined,
       });
       setNuevoTenant({
         rubro: "sportcore",
@@ -1720,19 +1732,19 @@ export default function PanelPage() {
                     className="card border-secondary border-opacity-25 p-3 rounded-3"
                     style={{ backgroundColor: "#11161f" }}
                   >
-                    <div className="d-flex justify-content-between align-items-center">
+                    <div className="d-flex justify-content-between align-items-center gap-2">
                       <div>
                         <h6 className="fw-bold text-white mb-0">
                           Vinculación Manual (Modo Avanzado / Contingencia)
                         </h6>
                         <span className="text-secondary small font-mono">
-                          Usalo solo si ya tenés Phone Number ID, WABA ID y
-                          Token permanente
+                          Cargá Phone Number ID, WABA ID y Token si no usás el
+                          popup de Meta
                         </span>
                       </div>
                       <button
                         type="button"
-                        className="btn btn-outline-secondary btn-sm font-mono"
+                        className="btn btn-outline-secondary btn-sm font-mono shrink-0"
                         onClick={() => setShowManualTenant(!showManualTenant)}
                       >
                         {showManualTenant
@@ -1747,6 +1759,9 @@ export default function PanelPage() {
                         className="row g-2 mt-3 pt-3 border-top border-secondary border-opacity-25"
                       >
                         <div className="col-md-2">
+                          <label className="form-label small text-secondary font-mono mb-1">
+                            Rubro *
+                          </label>
                           <select
                             className="form-select form-select-sm bg-dark text-light border-secondary"
                             value={nuevoTenant.rubro}
@@ -1765,10 +1780,14 @@ export default function PanelPage() {
                           </select>
                         </div>
                         <div className="col-md-2">
+                          <label className="form-label small text-secondary font-mono mb-1">
+                            ID Empresa *
+                          </label>
                           <input
                             type="number"
-                            placeholder="ID Empresa / Club *"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            min="1"
+                            placeholder="Ej: 1"
+                            className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
                             value={nuevoTenant.empresaId}
                             onChange={(e) =>
                               setNuevoTenant({
@@ -1779,10 +1798,13 @@ export default function PanelPage() {
                             required
                           />
                         </div>
-                        <div className="col-md-2">
+                        <div className="col-md-3">
+                          <label className="form-label small text-secondary font-mono mb-1">
+                            Nombre Comercial *
+                          </label>
                           <input
                             type="text"
-                            placeholder="Nombre Comercial *"
+                            placeholder="Ej: Club Atlético Central"
                             className="form-control form-control-sm bg-dark text-light border-secondary"
                             value={nuevoTenant.nombreMostrar}
                             onChange={(e) =>
@@ -1794,11 +1816,14 @@ export default function PanelPage() {
                             required
                           />
                         </div>
-                        <div className="col-md-2">
+                        <div className="col-md-3">
+                          <label className="form-label small text-secondary font-mono mb-1">
+                            Phone Number ID *
+                          </label>
                           <input
                             type="text"
-                            placeholder="Phone Number ID (Meta) *"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            placeholder="Ej: 109876543210987"
+                            className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
                             value={nuevoTenant.phoneNumberId}
                             onChange={(e) =>
                               setNuevoTenant({
@@ -1810,10 +1835,13 @@ export default function PanelPage() {
                           />
                         </div>
                         <div className="col-md-2">
+                          <label className="form-label small text-secondary font-mono mb-1">
+                            WABA ID
+                          </label>
                           <input
                             type="text"
-                            placeholder="WABA ID (opcional)"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            placeholder="Ej: 987654321012345"
+                            className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
                             value={nuevoTenant.wabaId}
                             onChange={(e) =>
                               setNuevoTenant({
@@ -1823,19 +1851,14 @@ export default function PanelPage() {
                             }
                           />
                         </div>
-                        <div className="col-md-2">
-                          <button
-                            type="submit"
-                            className="btn btn-primary btn-sm w-100 fw-semibold"
-                          >
-                            Vincular Tenant
-                          </button>
-                        </div>
-                        <div className="col-12">
+                        <div className="col-md-9">
+                          <label className="form-label small text-secondary font-mono mb-1">
+                            Access Token de Meta
+                          </label>
                           <input
                             type="password"
-                            placeholder="Access Token permanente de Meta (se envía cifrado al backend y nunca vuelve al frontend)"
-                            className="form-control form-control-sm bg-dark text-light border-secondary"
+                            placeholder="Pegá el token de Meta (EAAB...); se envía al backend y no se expone en la UI"
+                            className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
                             value={nuevoTenant.accessToken}
                             onChange={(e) =>
                               setNuevoTenant({
@@ -1844,6 +1867,14 @@ export default function PanelPage() {
                               })
                             }
                           />
+                        </div>
+                        <div className="col-md-3 d-flex align-items-end">
+                          <button
+                            type="submit"
+                            className="btn btn-primary btn-sm w-100 fw-semibold"
+                          >
+                            Vincular Tenant
+                          </button>
                         </div>
                       </form>
                     )}
