@@ -163,9 +163,16 @@ export default function PanelPage() {
       setVerticales((prev) =>
         prev.map((v) => (v.id === id ? res.vertical : v)),
       );
-      showToast("success", "Vertical actualizada");
+      showToast("success", "Vertical y tarifas actualizadas");
     } catch (err) {
       showToast("danger", err.message);
+    }
+  }
+
+  function handleTarifaBlur(v, field, rawValue) {
+    const val = Math.max(0, Number(rawValue) || 0);
+    if (val !== Number(v[field] || 0)) {
+      handleUpdateVertical(v.id, { [field]: val });
     }
   }
 
@@ -489,7 +496,7 @@ export default function PanelPage() {
           id: "verticales",
           label: "Tablero & Verticales",
           subtitle:
-            "Estado de productos, clientes activos, tarifs y entregables",
+            "Estado de productos, clientes activos, tarifas editables y entregables",
           icon: "bi-grid-1x2-fill",
           badge: `${totalClientesActivos} act.`,
         },
@@ -803,7 +810,7 @@ export default function PanelPage() {
           ) : (
             <>
               {/* ========================================================= */}
-              {/* 1. TABLERO & VERTICALES                                   */}
+              {/* 1. TABLERO & VERTICALES (CON PRECIOS EDITABLES)           */}
               {/* ========================================================= */}
               {activeTab === "verticales" && (
                 <div className="d-flex flex-column gap-4">
@@ -906,8 +913,8 @@ export default function PanelPage() {
                             style={{ backgroundColor: "#11161f" }}
                           >
                             <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
-                              <div>
-                                <div className="d-flex align-items-center gap-2">
+                              <div className="flex-grow-1">
+                                <div className="d-flex align-items-center gap-2 mb-1">
                                   <h5 className="fw-bold text-white mb-0">
                                     {v.nombre}
                                   </h5>
@@ -915,9 +922,21 @@ export default function PanelPage() {
                                     {checklistCount}/3 kit comercial
                                   </span>
                                 </div>
-                                <span className="text-secondary small font-mono">
-                                  {v.nota_tarifa}
-                                </span>
+                                <input
+                                  type="text"
+                                  className="form-control form-control-sm bg-transparent text-secondary border-0 px-0 py-0 small font-mono"
+                                  placeholder="Nota tarifaria (ej. incluye 3 preventistas)..."
+                                  defaultValue={v.nota_tarifa || ""}
+                                  onBlur={(e) => {
+                                    if (
+                                      e.target.value !== (v.nota_tarifa || "")
+                                    ) {
+                                      handleUpdateVertical(v.id, {
+                                        nota_tarifa: e.target.value,
+                                      });
+                                    }
+                                  }}
+                                />
                               </div>
                               <select
                                 className="form-select form-select-sm bg-dark text-light border-secondary w-auto font-mono"
@@ -940,37 +959,199 @@ export default function PanelPage() {
                               </select>
                             </div>
 
+                            {/* Tabla de Tarifas Editables en Línea */}
                             <div className="table-responsive mb-3">
-                              <table className="table table-dark table-sm table-bordered border-secondary border-opacity-50 mb-0 small font-mono">
+                              <table className="table table-dark table-sm table-bordered border-secondary border-opacity-50 align-middle mb-0 small font-mono">
                                 <thead className="table-active">
                                   <tr>
                                     <th>Módulo</th>
-                                    <th>Setup (50/50)</th>
-                                    <th>Abono Mensual</th>
+                                    <th>Setup 50/50 (ARS)</th>
+                                    <th>Abono Mes (ARS)</th>
                                   </tr>
                                 </thead>
                                 <tbody>
+                                  {/* Core SaaS */}
                                   <tr>
-                                    <td>Core SaaS</td>
-                                    <td>{formatARS(v.setup_core)}</td>
-                                    <td className="text-success fw-bold">
-                                      {formatARS(v.abono_core)}
+                                    <td className="text-white fw-semibold">
+                                      Core SaaS
+                                    </td>
+                                    <td>
+                                      <div className="input-group input-group-sm">
+                                        <span className="input-group-text bg-black text-secondary border-secondary">
+                                          $
+                                        </span>
+                                        <input
+                                          key={`setup_core_${v.id}_${v.setup_core}`}
+                                          type="number"
+                                          min="0"
+                                          step="1000"
+                                          className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
+                                          defaultValue={v.setup_core}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              e.target.blur();
+                                            }
+                                          }}
+                                          onBlur={(e) =>
+                                            handleTarifaBlur(
+                                              v,
+                                              "setup_core",
+                                              e.target.value,
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <div className="input-group input-group-sm">
+                                        <span className="input-group-text bg-black text-success border-secondary">
+                                          $
+                                        </span>
+                                        <input
+                                          key={`abono_core_${v.id}_${v.abono_core}`}
+                                          type="number"
+                                          min="0"
+                                          step="1000"
+                                          className="form-control form-control-sm bg-dark text-success fw-bold border-secondary font-mono"
+                                          defaultValue={v.abono_core}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              e.target.blur();
+                                            }
+                                          }}
+                                          onBlur={(e) =>
+                                            handleTarifaBlur(
+                                              v,
+                                              "abono_core",
+                                              e.target.value,
+                                            )
+                                          }
+                                        />
+                                      </div>
                                     </td>
                                   </tr>
-                                  {Number(v.setup_web) > 0 && (
-                                    <tr>
-                                      <td>Add-on Web</td>
-                                      <td>{formatARS(v.setup_web)}</td>
-                                      <td>{formatARS(v.abono_web)}</td>
-                                    </tr>
-                                  )}
-                                  {Number(v.setup_bot) > 0 && (
-                                    <tr>
-                                      <td>Add-on Bot IA</td>
-                                      <td>{formatARS(v.setup_bot)}</td>
-                                      <td>{formatARS(v.abono_bot)}</td>
-                                    </tr>
-                                  )}
+
+                                  {/* Add-on Web */}
+                                  <tr>
+                                    <td className="text-secondary">
+                                      Add-on Web
+                                    </td>
+                                    <td>
+                                      <div className="input-group input-group-sm">
+                                        <span className="input-group-text bg-black text-secondary border-secondary">
+                                          $
+                                        </span>
+                                        <input
+                                          key={`setup_web_${v.id}_${v.setup_web}`}
+                                          type="number"
+                                          min="0"
+                                          step="1000"
+                                          className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
+                                          defaultValue={v.setup_web}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              e.target.blur();
+                                            }
+                                          }}
+                                          onBlur={(e) =>
+                                            handleTarifaBlur(
+                                              v,
+                                              "setup_web",
+                                              e.target.value,
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <div className="input-group input-group-sm">
+                                        <span className="input-group-text bg-black text-secondary border-secondary">
+                                          $
+                                        </span>
+                                        <input
+                                          key={`abono_web_${v.id}_${v.abono_web}`}
+                                          type="number"
+                                          min="0"
+                                          step="1000"
+                                          className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
+                                          defaultValue={v.abono_web}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              e.target.blur();
+                                            }
+                                          }}
+                                          onBlur={(e) =>
+                                            handleTarifaBlur(
+                                              v,
+                                              "abono_web",
+                                              e.target.value,
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    </td>
+                                  </tr>
+
+                                  {/* Add-on Bot IA */}
+                                  <tr>
+                                    <td className="text-secondary">
+                                      Add-on Bot IA
+                                    </td>
+                                    <td>
+                                      <div className="input-group input-group-sm">
+                                        <span className="input-group-text bg-black text-secondary border-secondary">
+                                          $
+                                        </span>
+                                        <input
+                                          key={`setup_bot_${v.id}_${v.setup_bot}`}
+                                          type="number"
+                                          min="0"
+                                          step="1000"
+                                          className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
+                                          defaultValue={v.setup_bot}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              e.target.blur();
+                                            }
+                                          }}
+                                          onBlur={(e) =>
+                                            handleTarifaBlur(
+                                              v,
+                                              "setup_bot",
+                                              e.target.value,
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    </td>
+                                    <td>
+                                      <div className="input-group input-group-sm">
+                                        <span className="input-group-text bg-black text-secondary border-secondary">
+                                          $
+                                        </span>
+                                        <input
+                                          key={`abono_bot_${v.id}_${v.abono_bot}`}
+                                          type="number"
+                                          min="0"
+                                          step="1000"
+                                          className="form-control form-control-sm bg-dark text-light border-secondary font-mono"
+                                          defaultValue={v.abono_bot}
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              e.target.blur();
+                                            }
+                                          }}
+                                          onBlur={(e) =>
+                                            handleTarifaBlur(
+                                              v,
+                                              "abono_bot",
+                                              e.target.value,
+                                            )
+                                          }
+                                        />
+                                      </div>
+                                    </td>
+                                  </tr>
                                 </tbody>
                               </table>
                             </div>
