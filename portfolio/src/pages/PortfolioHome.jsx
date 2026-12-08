@@ -189,10 +189,10 @@ export default function PortfolioHome() {
                 {personalInfo.subtitle}
               </p>
 
-              <div className="d-flex flex-wrap gap-3 mb-4">
+              <div className="d-flex flex-wrap align-items-center gap-3 mb-4">
                 <a
                   href="#proyectos"
-                  className="btn mb-btn-primary text-white px-4 py-2.5"
+                  className="btn mb-btn-primary text-white fw-semibold px-4 py-2"
                 >
                   Explorar 9 Sistemas
                 </a>
@@ -200,7 +200,7 @@ export default function PortfolioHome() {
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-success text-white fw-semibold px-4 py-2.5 font-mono"
+                  className="btn btn-success text-white fw-semibold px-4 py-2 font-mono"
                 >
                   Hablemos por WhatsApp
                 </a>
