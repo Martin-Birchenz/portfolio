@@ -1,10 +1,15 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import PortfolioHome from "./pages/PortfolioHome";
-import LegalPage from "./pages/LegalPage";
-import LoginPage from "./pages/LoginPage";
-import PanelPage from "./pages/PanelPage";
-import ConectarWhatsappPage from "./pages/ConectarWhatsappPage";
+import { lazy, Suspense } from "react";
+import HomePage from "./pages/HomePage";
+
+// Todo lo que no es la home se carga aparte: el panel interno y sus datos
+// no viajan con el sitio público.
+const PortfolioHome = lazy(() => import("./pages/PortfolioHome"));
+const LegalPage = lazy(() => import("./pages/LegalPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const PanelPage = lazy(() => import("./pages/PanelPage"));
+const ConectarWhatsappPage = lazy(() => import("./pages/ConectarWhatsappPage"));
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -28,9 +33,11 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <Suspense fallback={null}>
         <Routes>
           {/* Rutas Públicas */}
-          <Route path="/" element={<PortfolioHome />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/martin" element={<PortfolioHome />} />
           <Route
             path="/privacy-policy"
             element={<LegalPage docKey="privacy" />}
@@ -58,6 +65,7 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   );

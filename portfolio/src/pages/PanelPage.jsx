@@ -1,8 +1,9 @@
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../index.css";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { hubApi } from "../services/hubApi";
-import { playbookData } from "../data/portfolioData";
 import EmbeddedSignupCard from "../components/EmbeddedSignupCard";
 
 const formatARS = (num) =>
@@ -70,6 +71,19 @@ function getTenantNombre(t) {
 export default function PanelPage() {
   const { user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("verticales");
+  // El playbook comercial vive en el backend: solo llega con sesión iniciada.
+  const [playbookData, setPlaybookData] = useState({
+    guiones: [],
+    objeciones: [],
+    sla: [],
+  });
+
+  useEffect(() => {
+    hubApi
+      .getPlaybook()
+      .then((data) => setPlaybookData(data.playbook))
+      .catch(() => {});
+  }, []);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: "", text: "" });

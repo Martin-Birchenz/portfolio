@@ -1,3 +1,5 @@
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../index.css";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { personalInfo, skillsData, projectsData } from "../data/portfolioData";

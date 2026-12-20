@@ -55,6 +55,7 @@ export const hubApi = {
   me: () => request("/auth/me"),
 
   // Verticales y Simulador
+  getPlaybook: () => request("/playbook"),
   getVerticales: () => request("/verticales"),
   updateVertical: (id, payload) =>
     request(`/verticales/${id}`, {

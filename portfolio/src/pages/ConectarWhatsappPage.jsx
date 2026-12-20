@@ -1,3 +1,5 @@
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../index.css";
 import { useState } from "react";
 import EmbeddedSignupCard from "../components/EmbeddedSignupCard";
 

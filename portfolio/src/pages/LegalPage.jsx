@@ -1,3 +1,5 @@
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../index.css";
 import { Link } from "react-router-dom";
 import { personalInfo } from "../data/portfolioData";
 

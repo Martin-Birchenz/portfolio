@@ -7,6 +7,7 @@ import verticalesRoutes from "./routes/verticales.routes.js";
 import prospectosRoutes from "./routes/prospectos.routes.js";
 import botsRoutes from "./routes/bots.routes.js";
 import finanzasRoutes from "./routes/finanzas.routes.js";
+import playbookRoutes from "./routes/playbook.routes.js";
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ app.use("/api/verticales", verticalesRoutes);
 app.use("/api/prospectos", prospectosRoutes);
 app.use("/api/bots", botsRoutes);
 app.use("/api/finanzas", finanzasRoutes);
+app.use("/api/playbook", playbookRoutes);
 
 async function start() {
   try {
