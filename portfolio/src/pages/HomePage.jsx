@@ -9,15 +9,16 @@ const EMAIL = "mailto:birchenzmartin@gmail.com";
 const YOUTUBE = null;
 
 // video: ruta a un clip corto en /public/videos (mp4, sin sonido, en loop)
-// que se ve a la izquierda del panel. youtube: link al video completo.
+// que se ve a la izquierda del panel. Al lado va un .jpg con el mismo nombre
+// (primer cuadro) que se muestra mientras carga. youtube: link al video completo.
 // Mientras no haya video, se muestra la mini pantalla dibujada.
 const sistemas = [
   { id: "sportcore", nombre: "SportCore", rubro: "Clubes", demo: "https://sportcore.mbsoftware.com.ar/promo", video: null, youtube: null },
   { id: "depor", nombre: "Club Deportivo Nogoyá", rubro: "Web de club", demo: "https://depor-git-main-birchenz.vercel.app/", video: null, youtube: null },
   { id: "nudo", nombre: "Nüdo", rubro: "Tienda online", demo: "https://nudo.mbsoftware.com.ar", video: null, youtube: null },
   { id: "ecom", nombre: "E-commerce MT", rubro: "Comercios", demo: "https://ecommerce.mbsoftware.com.ar/t/demo", video: null, youtube: null },
-  { id: "gestocar", nombre: "GestoCar", rubro: "Talleres", demo: "https://gestocar.mbsoftware.com.ar/login", video: null, youtube: null },
-  { id: "mayorista", nombre: "GestorMayorista", rubro: "Distribuidoras", demo: "https://gestormayorista.mbsoftware.com.ar/", video: null, youtube: null },
+  { id: "gestocar", nombre: "GestoCar", rubro: "Talleres", demo: "https://gestocar.mbsoftware.com.ar/login", video: "/videos/gestocar.mp4", youtube: null },
+  { id: "mayorista", nombre: "GestorMayorista", rubro: "Distribuidoras", demo: "https://gestormayorista.mbsoftware.com.ar/", video: "/videos/mayorista.mp4", youtube: null },
   { id: "agro", nombre: "Agro Gestión", rubro: "Campo", demo: "https://agrogestion.mbsoftware.com.ar", video: null, youtube: null },
   { id: "bot", nombre: "Asistente de WhatsApp", rubro: "Todos los rubros", demo: null, video: null, youtube: null },
 ];
@@ -34,7 +35,7 @@ function SistemaVideo({ src, youtube, nombre, open }) {
   }, [open]);
   return (
     <div className="mbh-video">
-      <video ref={ref} src={src} muted loop playsInline preload="none" aria-label={`Recorrido por ${nombre}`} />
+      <video ref={ref} src={src} poster={src.replace(/\.mp4$/, ".jpg")} muted loop playsInline preload="none" aria-label={`Recorrido por ${nombre}`} />
       {youtube && (
         <a className="mbh-video-yt" href={youtube} target="_blank" rel="noreferrer">
           Ver el video completo
