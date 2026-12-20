@@ -1,8 +1,11 @@
 // Cada panel usa el diseño propio de su sistema (colores y letras de su demo).
 
+// Cada panel recibe `media`: si el sistema tiene video, ocupa la izquierda;
+// si no, se muestra la mini pantalla dibujada.
 export const panels = {
-  sportcore: (
+  sportcore: (media) => (
 <article className="card" style={{ background: "#f3ecdd", color: "#2b2118", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", fontFamily: "'Work Sans', sans-serif", border: "1px solid #d8c9b0" }}>
+{media ?? (
 <div className="vig" style={{ position: "relative", flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", background: "#1e6b3a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
 <div style={{ position: "absolute", inset: "10px", border: "1.5px solid #6f9e7e" }}></div>
 <div style={{ position: "absolute", top: "10px", bottom: "10px", left: "50%", borderLeft: "1.5px solid #6f9e7e" }}></div>
@@ -18,6 +21,7 @@ export const panels = {
 </div>
 </div>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase", color: "#6b5a48" }}>Software para clubes</span>
 <h3 style={{ margin: "0", fontFamily: "'Alfa Slab One', serif", fontWeight: "400", fontSize: "27px" }}>SportCore</h3>
@@ -26,8 +30,9 @@ export const panels = {
 </div>
 </article>
   ),
-  depor: (
+  depor: (media) => (
 <article className="card" style={{ fontFamily: "Inter, sans-serif", background: "#ffffff", color: "#000000", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", border: "1px solid #e5e5e5" }}>
+{media ?? (
 <div className="vig" style={{ position: "relative", flex: "1 1 440px", minHeight: "320px", background: "#111111", overflow: "hidden" }}>
 <div style={{ position: "absolute", inset: "0", background: "#1c1c1c", color: "#8a8a8a", fontSize: "12px", display: "flex", alignItems: "flex-end", justifyContent: "flex-end", padding: "10px" }}>Foto del plantel</div>
 <div style={{ position: "absolute", top: "0", left: "0", right: "0", background: "#000000", color: "#ffffff", padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "12px", fontWeight: "600" }}><span style={{ fontSize: "13px", fontWeight: "700" }}>DEPORTIVO NOGOYÁ</span><span style={{ background: "#ffffff", color: "#000000", padding: "4px 8px", borderRadius: "5px" }}>Pagar cuota</span></div>
@@ -36,6 +41,7 @@ export const panels = {
 <span style={{ fontFamily: "'Playfair Display', serif", fontSize: "12px", fontWeight: "700", border: "1.5px solid #ffffff", borderRadius: "6px", padding: "5px 12px" }}>Hacete Socio Hoy</span>
 </div>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase", color: "#525252" }}>Club social · desde 1944</span>
 <h3 style={{ margin: "0", fontFamily: "'Playfair Display', serif", fontSize: "26px" }}>Club Deportivo Nogoyá</h3>
@@ -44,8 +50,9 @@ export const panels = {
 </div>
 </article>
   ),
-  nudo: (
+  nudo: (media) => (
 <article className="card" style={{ background: "#faf7f2", color: "#2a2421", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", fontFamily: "'Plus Jakarta Sans', sans-serif", border: "1px solid #e5dcd0" }}>
+{media ?? (
 <div className="vig" style={{ flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", display: "flex", flexDirection: "column" }}>
 <div style={{ background: "#3f4e37", color: "#f5f1ea", fontSize: "11px", textAlign: "center", padding: "6px" }}>Envíos a todo el país · Retiro sin cargo en local</div>
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 16px", borderBottom: "1px solid #e5dcd0" }}>
@@ -61,6 +68,7 @@ export const panels = {
 </div>
 </div>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px", borderTop: "3px solid #9e5a44" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase", color: "#5e7153" }}>Mercería, telas &amp; hilados</span>
 <h3 style={{ margin: "0", fontFamily: "'Cormorant Garamond', serif", fontSize: "31px", fontWeight: "700" }}>Nüdo</h3>
@@ -69,8 +77,9 @@ export const panels = {
 </div>
 </article>
   ),
-  ecom: (
+  ecom: (media) => (
 <article className="card" style={{ background: "#0b0d12", color: "#e9ebf0", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", fontFamily: "Manrope, sans-serif", border: "1px solid #232734" }}>
+{media ?? (
 <div className="vig" style={{ flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", padding: "18px", display: "flex", alignItems: "center" }}>
 <div style={{ width: "100%", display: "flex", border: "1px solid #232734", borderRadius: "10px", overflow: "hidden" }}>
 <div style={{ flex: "1", background: "#151821", padding: "16px", display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -85,6 +94,7 @@ export const panels = {
 </div>
 </div>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px", borderTop: "1px solid #232734" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ba1ae" }}>Comercios · multi-tienda</span>
 <h3 style={{ margin: "0", fontFamily: "Sora, sans-serif", fontSize: "25px", fontWeight: "700" }}>E-commerce MT</h3>
@@ -93,8 +103,9 @@ export const panels = {
 </div>
 </article>
   ),
-  gestocar: (
+  gestocar: (media) => (
 <article className="card" style={{ background: "#ffffff", color: "#1c1917", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", fontFamily: "Inter, sans-serif", border: "1px solid #d6d3d1" }}>
+{media ?? (
 <div className="vig" style={{ flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", background: "#e7e5e4", display: "flex", alignItems: "center", justifyContent: "center" }}>
 <div style={{ width: "230px", background: "#ffffff", border: "2px solid #d6d3d1", borderRadius: "16px", padding: "18px", display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
 <span style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#f59e0b", border: "2px solid #1c1917", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -104,6 +115,7 @@ export const panels = {
 <span style={{ width: "100%", background: "#1c1917", color: "#ffffff", fontSize: "10px", fontWeight: "800", textAlign: "center", padding: "7px", borderRadius: "6px" }}>ENTRAR AL PANEL</span>
 </div>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px" }}>
 <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#92400e" }}>Talleres mecánicos</span>
 <h3 style={{ margin: "0", fontSize: "26px", fontWeight: "800", letterSpacing: "-0.02em" }}>GestoCar</h3>
@@ -112,8 +124,9 @@ export const panels = {
 </div>
 </article>
   ),
-  mayorista: (
+  mayorista: (media) => (
 <article className="card" style={{ background: "#ededea", color: "#16191d", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", fontFamily: "'IBM Plex Sans', sans-serif", border: "1px solid #cfcfca" }}>
+{media ?? (
 <div className="vig" style={{ flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", background: "#16191d", color: "#ffffff", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "14px" }}>
 <span style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "11px", fontWeight: "600", letterSpacing: "0.12em" }}>
 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="9" width="3" height="5" fill="#ffffff"/><rect x="4" y="6" width="3" height="8" fill="#ffffff"/><rect x="8" y="3" width="3" height="11" fill="#ffffff"/><rect x="11" y="0" width="3" height="3" fill="#f97316"/></svg>GESTOR·MAYORISTA</span>
@@ -121,6 +134,7 @@ export const panels = {
 <span style={{ fontFamily: "'Archivo Narrow', sans-serif", fontSize: "30px", fontWeight: "700", lineHeight: "1", letterSpacing: "0.01em" }}>DEL PEDIDO AL COBRO, EN UN SOLO SISTEMA.</span>
 <span style={{ alignSelf: "flex-start", background: "#f97316", color: "#16191d", fontSize: "12px", fontWeight: "600", padding: "7px 12px", borderRadius: "4px" }}>Pedir una demo →</span>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.12em", textTransform: "uppercase", color: "#c2410c" }}>Distribuidoras B2B</span>
 <h3 style={{ margin: "0", fontFamily: "'Archivo Narrow', sans-serif", fontSize: "30px", fontWeight: "700" }}>GESTOR·MAYORISTA</h3>
@@ -129,8 +143,9 @@ export const panels = {
 </div>
 </article>
   ),
-  agro: (
+  agro: (media) => (
 <article className="card" style={{ background: "#ffffff", color: "#18221b", borderRadius: "18px", overflow: "hidden", display: "flex", flexWrap: "wrap", fontFamily: "'Plus Jakarta Sans', sans-serif", border: "1px solid #e2e0d8" }}>
+{media ?? (
 <div className="vig" style={{ flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", background: "#eef2ec", display: "flex", alignItems: "center", justifyContent: "center" }}>
 <div style={{ width: "240px", background: "#ffffff", border: "1px solid #e2e0d8", borderRadius: "16px", padding: "18px", display: "flex", flexDirection: "column", gap: "12px" }}>
 <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
@@ -142,6 +157,7 @@ export const panels = {
 <span style={{ background: "#356844", color: "#ffffff", fontSize: "12px", fontWeight: "600", textAlign: "center", padding: "8px", borderRadius: "7px" }}>Ingresar</span>
 </div>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px" }}>
 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase", color: "#356844" }}>Ganadero y agrícola</span>
@@ -153,13 +169,15 @@ export const panels = {
 </div>
 </article>
   ),
-  bot: (
+  bot: (media) => (
 <article className="card" style={{ background: "#0a0a0a", color: "#ffffff", borderRadius: "18px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+{media ?? (
 <div className="vig" style={{ flex: "1 1 440px", minHeight: "320px", boxSizing: "border-box", background: "var(--accent)", padding: "20px", display: "flex", flexWrap: "wrap", gap: "8px", justifyContent: "center", fontSize: "13px", lineHeight: "1.4" }}>
 <span style={{ alignSelf: "flex-start", maxWidth: "80%", background: "#ffffff", color: "#0a0a0a", padding: "8px 12px", borderRadius: "12px 12px 12px 4px" }}>¿Tienen el hilo verde en 5 mm?</span>
 <span style={{ alignSelf: "flex-end", maxWidth: "80%", background: "#0a0a0a", padding: "8px 12px", borderRadius: "12px 12px 4px 12px" }}>Sí, quedan 12 en stock. ¿Te lo reservo?</span>
 <span style={{ alignSelf: "flex-start", maxWidth: "80%", background: "#ffffff", color: "#0a0a0a", padding: "8px 12px", borderRadius: "12px 12px 12px 4px" }}>Dale, paso a la tarde</span>
 </div>
+)}
 <div style={{ flex: "1 1 360px", boxSizing: "border-box", padding: "40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: "10px" }}>
 <span style={{ fontSize: "12px", fontWeight: "600", letterSpacing: "0.1em", textTransform: "uppercase", color: "#a1a1aa" }}>Para todos los sistemas</span>
 <h3 style={{ margin: "0", fontFamily: "'Schibsted Grotesk', sans-serif", fontSize: "26px", fontWeight: "900", letterSpacing: "-0.02em" }}>Asistente de WhatsApp</h3>

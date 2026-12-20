@@ -1,21 +1,48 @@
-import { useEffect, useState } from "react";
-import HeroNetwork from "../components/home/HeroNetwork";
+import { useEffect, useRef, useState } from "react";
+import HeroGraph from "../components/home/HeroGraph";
 import { panels } from "../components/home/SistemaPanels";
 import "./home.css";
 
 const WHATSAPP = "https://wa.me/5491176850348";
 const EMAIL = "mailto:birchenzmartin@gmail.com";
+// Cuando tengas el canal, poné acá su dirección y aparece en el footer.
+const YOUTUBE = null;
 
+// video: ruta a un clip corto en /public/videos (mp4, sin sonido, en loop)
+// que se ve a la izquierda del panel. youtube: link al video completo.
+// Mientras no haya video, se muestra la mini pantalla dibujada.
 const sistemas = [
-  { id: "sportcore", nombre: "SportCore", rubro: "Clubes" },
-  { id: "depor", nombre: "Club Deportivo Nogoyá", rubro: "Web de club" },
-  { id: "nudo", nombre: "Nüdo", rubro: "Tienda online" },
-  { id: "ecom", nombre: "E-commerce MT", rubro: "Comercios" },
-  { id: "gestocar", nombre: "GestoCar", rubro: "Talleres" },
-  { id: "mayorista", nombre: "GestorMayorista", rubro: "Distribuidoras" },
-  { id: "agro", nombre: "Agro Gestión", rubro: "Campo" },
-  { id: "bot", nombre: "Asistente de WhatsApp", rubro: "Todos los rubros" },
+  { id: "sportcore", nombre: "SportCore", rubro: "Clubes", demo: "https://sportcore.mbsoftware.com.ar/promo", video: null, youtube: null },
+  { id: "depor", nombre: "Club Deportivo Nogoyá", rubro: "Web de club", demo: "https://depor-git-main-birchenz.vercel.app/", video: null, youtube: null },
+  { id: "nudo", nombre: "Nüdo", rubro: "Tienda online", demo: "https://nudo.mbsoftware.com.ar", video: null, youtube: null },
+  { id: "ecom", nombre: "E-commerce MT", rubro: "Comercios", demo: "https://ecommerce.mbsoftware.com.ar/t/demo", video: null, youtube: null },
+  { id: "gestocar", nombre: "GestoCar", rubro: "Talleres", demo: "https://gestocar.mbsoftware.com.ar/login", video: null, youtube: null },
+  { id: "mayorista", nombre: "GestorMayorista", rubro: "Distribuidoras", demo: "https://gestormayorista.mbsoftware.com.ar/", video: null, youtube: null },
+  { id: "agro", nombre: "Agro Gestión", rubro: "Campo", demo: "https://agrogestion.mbsoftware.com.ar", video: null, youtube: null },
+  { id: "bot", nombre: "Asistente de WhatsApp", rubro: "Todos los rubros", demo: null, video: null, youtube: null },
 ];
+
+// Clip del sistema: arranca solo cuando el panel está abierto.
+function SistemaVideo({ src, youtube, nombre, open }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (open && !quieto) v.play().catch(() => {});
+    else v.pause();
+  }, [open]);
+  return (
+    <div className="mbh-video">
+      <video ref={ref} src={src} muted loop playsInline preload="none" aria-label={`Recorrido por ${nombre}`} />
+      {youtube && (
+        <a className="mbh-video-yt" href={youtube} target="_blank" rel="noreferrer">
+          Ver el video completo
+        </a>
+      )}
+    </div>
+  );
+}
 
 const pasos = [
   ["Te escuchamos", "Vemos cómo trabajás hoy y qué te cuesta tiempo o plata."],
@@ -70,7 +97,7 @@ export default function HomePage() {
   return (
     <div className="mbh">
       <section className="mbh-hero">
-        <HeroNetwork />
+        <HeroGraph />
         <header className="mbh-wrap mbh-nav">
           <a href="#" className="mbh-logo" aria-label="MB Software, inicio">
             <span className="mbh-logo-mark">
@@ -81,7 +108,6 @@ export default function HomePage() {
           <nav aria-label="Principal">
             <a href="#sistemas">Sistemas</a>
             <a href="#como">Cómo trabajamos</a>
-            <a href="#nosotros">Nosotros</a>
             <a href="#preguntas">Preguntas</a>
             <a href="#contacto" className="mbh-btn mbh-btn-light">Pedí una demo</a>
           </nav>
@@ -138,11 +164,21 @@ export default function HomePage() {
                   <span className="mbh-row-rubro">{s.rubro}</span>
                   <span className={`mbh-row-plus${open ? " is-open" : ""}`} aria-hidden="true">+</span>
                 </button>
-                {open && (
-                  <div id={`panel-${s.id}`} className="mbh-panel">
-                    {panels[s.id]}
+                <div
+                  id={`panel-${s.id}`}
+                  className={`mbh-panel-wrap${open ? " is-open" : ""}`}
+                  inert={!open}
+                >
+                  <div className="mbh-panel-inner">
+                    <div className="mbh-panel">
+                      {panels[s.id](
+                        s.video ? (
+                          <SistemaVideo src={s.video} youtube={s.youtube} nombre={s.nombre} open={open} />
+                        ) : null,
+                      )}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
@@ -165,26 +201,6 @@ export default function HomePage() {
                 <p>{d}</p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="nosotros" className="mbh-wrap mbh-section mbh-nosotros">
-        <div className="rv mbh-foto">Foto de Martín</div>
-        <div className="rv mbh-nosotros-txt">
-          <span className="mbh-eyebrow">Quién está detrás</span>
-          <h2>Hablás con quien hace el sistema.</h2>
-          <p>
-            MB Software es de Nogoyá, Entre Ríos. La fundó Martín Birchenz, que
-            diseña, programa y acompaña cada sistema. Cuando escribís, no te
-            atiende un call center: te responde quien conoce tu sistema por
-            dentro.
-          </p>
-          <div className="mbh-datos">
-            <div><strong>8</strong><span>sistemas y proyectos</span></div>
-            <div><strong>5</strong><span>rubros distintos</span></div>
-            {/* TODO: completar con la cantidad real de negocios */}
-            <div><strong>[N]</strong><span>negocios que ya los usan</span></div>
           </div>
         </div>
       </section>
@@ -216,13 +232,56 @@ export default function HomePage() {
             <a className="mbh-btn mbh-btn-ghost" href={EMAIL}>Mandar un mail</a>
           </div>
         </div>
-        <div className="mbh-wrap mbh-footer">
-          <span>© {new Date().getFullYear()} MB Software · Nogoyá, Entre Ríos</span>
-          <span className="mbh-horario">
-            <span className="mbh-dot-static" />
-            Lunes a viernes, 9 a 18 h
-          </span>
-        </div>
+        <footer className="mbh-wrap mbh-footer">
+          <div className="mbh-foot-cols">
+            <div className="mbh-foot-brand">
+              <span className="mbh-logo-mark">
+                MB<Punto />
+              </span>
+              <p>
+                Sistemas de gestión, tiendas online, webs y asistentes de
+                WhatsApp para negocios que quieren crecer ordenados.
+              </p>
+            </div>
+            <div>
+              <h3>Sistemas</h3>
+              {sistemas.map((s) =>
+                s.demo ? (
+                  <a key={s.id} href={s.demo} target="_blank" rel="noreferrer">{s.nombre}</a>
+                ) : null,
+              )}
+            </div>
+            <div>
+              <h3>Empresa</h3>
+              <a href="#como">Cómo trabajamos</a>
+              <a href="#preguntas">Preguntas frecuentes</a>
+              <a href="#contacto">Pedí una demo</a>
+              {YOUTUBE ? (
+                <a href={YOUTUBE} target="_blank" rel="noreferrer">Canal de YouTube</a>
+              ) : (
+                <span>Canal de YouTube · próximamente</span>
+              )}
+            </div>
+            <div>
+              <h3>Contacto</h3>
+              <a href={WHATSAPP}>WhatsApp +54 9 11 7685-0348</a>
+              <a href={EMAIL}>birchenzmartin@gmail.com</a>
+              <span className="mbh-horario">
+                <span className="mbh-dot-static" />
+                Lunes a viernes, 9 a 18 h
+              </span>
+              <span>Nogoyá, Entre Ríos, Argentina</span>
+            </div>
+          </div>
+          <div className="mbh-foot-bottom">
+            <span>© {new Date().getFullYear()} MB Software</span>
+            <nav aria-label="Legales">
+              <a href="/privacy-policy">Política de privacidad</a>
+              <a href="/terms-of-service">Términos del servicio</a>
+              <a href="/data-deletion">Eliminación de datos</a>
+            </nav>
+          </div>
+        </footer>
       </section>
     </div>
   );
