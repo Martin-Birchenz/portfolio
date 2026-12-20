@@ -82,12 +82,64 @@ function useReveal() {
   }, []);
 }
 
+// Pregunta que se abre y se cierra con transición (details cierra de golpe).
+function Pregunta({ q, a }) {
+  const [open, setOpen] = useState(false);
+  const id = `faq-${q.length}-${q.charCodeAt(1)}`;
+  return (
+    <div className={`mbh-q${open ? " is-open" : ""}`}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {q}
+        <span className="pl" aria-hidden="true">+</span>
+      </button>
+      <div id={id} className="mbh-q-wrap" inert={!open}>
+        <div className="mbh-q-inner">
+          <p>{a}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Avance de "Cómo trabajamos": la línea se llena con el scroll y cada paso
+// se enciende cuando la línea lo alcanza.
+function usePasos() {
+  const ref = useRef(null);
+  const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [avance, setAvance] = useState(() => (quieto() ? 1 : 0));
+  useEffect(() => {
+    if (quieto()) return;
+    let raf = 0;
+    const medir = () => {
+      raf = 0;
+      const el = ref.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 cuando el bloque asoma abajo, 1 cuando llega a un tercio de la pantalla
+      const p = (vh * 0.9 - r.top) / (vh * 0.9 - vh * 0.33);
+      setAvance(Math.max(0, Math.min(1, p)));
+    };
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(medir); };
+    pedir();
+    window.addEventListener("scroll", pedir, { passive: true });
+    window.addEventListener("resize", pedir);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", pedir);
+      window.removeEventListener("resize", pedir);
+    };
+  }, []);
+  return [ref, avance];
+}
+
 function Punto() {
   return <span className="mbh-dot-accent">.</span>;
 }
 
 export default function HomePage() {
   const [abierto, setAbierto] = useState("sportcore");
+  const [pasosRef, avance] = usePasos();
   useReveal();
 
   useEffect(() => {
@@ -192,15 +244,20 @@ export default function HomePage() {
       <section id="como" className="mbh-como">
         <div className="mbh-wrap mbh-section">
           <h2 className="rv">No te dejamos solo después de instalarlo.</h2>
-          <div className="mbh-pasos">
-            {pasos.map(([t, d], i) => (
-              <div key={t}>
-                <span className="line" aria-hidden="true" />
-                <span className="mbh-paso-n">0{i + 1}</span>
-                <h3>{t}</h3>
-                <p>{d}</p>
-              </div>
-            ))}
+          <div className="mbh-pasos" ref={pasosRef}>
+            <div className="mbh-pasos-track" aria-hidden="true">
+              <span style={{ transform: `scaleX(${avance})` }} />
+            </div>
+            {pasos.map(([t, d], i) => {
+              const activo = avance >= (i + 0.5) / pasos.length - 0.02;
+              return (
+                <div key={t} className={`mbh-paso${activo ? " is-on" : ""}`}>
+                  <span className="mbh-paso-n">0{i + 1}</span>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -210,13 +267,7 @@ export default function HomePage() {
           <h2 className="rv">Preguntas frecuentes</h2>
           <div className="mbh-faq-list">
             {preguntas.map(([q, a]) => (
-              <details key={q}>
-                <summary>
-                  {q}
-                  <span className="pl" aria-hidden="true">+</span>
-                </summary>
-                <p>{a}</p>
-              </details>
+              <Pregunta key={q} q={q} a={a} />
             ))}
           </div>
         </div>

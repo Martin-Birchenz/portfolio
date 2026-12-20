@@ -87,10 +87,15 @@
 /* Cómo trabajamos */
 .mbh-como { background: var(--accent); color: #fff; }
 .mbh-como h2 { max-width: 760px; margin-bottom: 48px !important; }
-.mbh-pasos { display: flex; flex-wrap: wrap; gap: 32px; }
-.mbh-pasos > div { flex: 1 1 230px; display: flex; flex-direction: column; gap: 8px; }
-.mbh-pasos .line { display: block; height: 2px; background: #fff; margin-bottom: 10px; transform: scaleX(0); transform-origin: left; transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.mbh-pasos .line.in { transform: scaleX(1); }
+.mbh-pasos { position: relative; display: flex; flex-wrap: wrap; gap: 32px; padding-top: 44px; }
+.mbh-pasos-track { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: rgba(255, 255, 255, 0.15); }
+.mbh-pasos-track span { display: block; height: 100%; background: #fff; transform-origin: left; transition: transform 0.15s linear; }
+.mbh-paso { position: relative; flex: 1 1 230px; display: flex; flex-direction: column; gap: 8px; opacity: 0.3; transition: opacity 0.6s ease; }
+.mbh-paso > * { transform: translateY(18px); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.mbh-paso.is-on > * { transform: none; }
+.mbh-paso::before { content: ""; position: absolute; top: -51px; left: 0; width: 14px; height: 14px; border-radius: 50%; background: #0a0a0a; border: 2px solid rgba(255, 255, 255, 0.3); transition: background 0.4s, border-color 0.4s, box-shadow 0.4s; }
+.mbh-paso.is-on { opacity: 1; }
+.mbh-paso.is-on::before { background: #fff; border-color: #fff; box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.12); }
 .mbh-paso-n { font-family: var(--display); font-size: 15px; font-weight: 700; }
 .mbh-pasos h3 { font-size: 20px; font-weight: 700; }
 .mbh-pasos p { font-size: 15px; line-height: 1.55; color: #d4d4d8; }
@@ -99,12 +104,14 @@
 .mbh-faq { background: #f4f4f5; }
 .mbh-faq h2 { margin-bottom: 36px !important; }
 .mbh-faq-list { border-bottom: 1px solid var(--line); }
-.mbh-faq details { border-top: 1px solid var(--line); padding: 22px 0; }
-.mbh-faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; font-family: var(--display); font-size: 22px; font-weight: 700; }
-.mbh-faq summary::-webkit-details-marker { display: none; }
-.mbh-faq .pl { font-size: 26px; transition: transform 0.3s; }
-.mbh-faq details[open] .pl { transform: rotate(45deg); }
-.mbh-faq details p { margin-top: 14px; font-size: 17px; line-height: 1.6; color: #3f3f46; }
+.mbh-q { border-top: 1px solid var(--line); }
+.mbh-q button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; background: none; border: none; color: var(--ink); font-family: var(--display); font-size: 22px; font-weight: 700; text-align: left; cursor: pointer; }
+.mbh-q .pl { font-size: 26px; transition: transform 0.35s; }
+.mbh-q.is-open .pl { transform: rotate(45deg); }
+.mbh-q-wrap { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s ease; }
+.mbh-q.is-open .mbh-q-wrap { grid-template-rows: 1fr; opacity: 1; }
+.mbh-q-inner { overflow: hidden; min-height: 0; }
+.mbh-q-inner p { padding-bottom: 22px; font-size: 17px; line-height: 1.6; color: #3f3f46; }
 
 /* Contacto y pie */
 .mbh-contacto { background: var(--ink); color: #fff; }
@@ -134,10 +141,12 @@
   .mbh-section { padding-top: 80px; padding-bottom: 80px; }
   .mbh-row { gap: 14px; }
   .mbh-row-rubro { display: none; }
+  .mbh-pasos { padding-top: 0; }
+  .mbh-pasos-track, .mbh-paso::before { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mbh *, .mbh *::before, .mbh *::after { animation: none !important; transition: none !important; }
   .mbh .rv { opacity: 1; transform: none; }
-  .mbh-pasos .line { transform: none; }
+  .mbh-paso, .mbh-paso > * { opacity: 1; transform: none; }
 }
