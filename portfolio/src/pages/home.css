@@ -1,4 +1,6 @@
 /* Home de MB Software. Todo va dentro de .mbh para no chocar con Bootstrap. */
+html, body { margin: 0; padding: 0; background: #0a0a0a; }
+#root { width: 100%; max-width: none; margin: 0; padding: 0; }
 .mbh {
   --accent: #14262e;
   --accent-light: rgb(109, 120, 125);
