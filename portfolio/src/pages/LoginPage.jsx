@@ -63,7 +63,7 @@ export default function LoginPage() {
               className="form-control bg-dark text-light border-secondary"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="birchenzmartin@gmail.com"
+              placeholder="tu@correo.com"
               required
               autoFocus
             />

@@ -8,8 +8,8 @@ export const personalInfo = {
   location: "Nogoyá, Entre Ríos, Argentina",
   about:
     "Construyo software de gestión que reemplaza planillas sueltas, cuadernos y procesos manuales por sistemas centralizados en la nube. Cada plataforma está pensada con arquitectura desacoplada cliente-servidor, control de accesos por roles, trazabilidad de datos e integración directa con WhatsApp Cloud API (Meta Tech Provider).",
-  email: "birchenzmartin@gmail.com",
-  phone: "+54 9 3435 611122",
+  email: "msoftwareb@gmail.com",
+  phone: "+54 9 11 7685-0348",
   github: "https://github.com/Martin-Birchenz",
   linkedin: "https://www.linkedin.com/in/birchenz/",
   cvUrl: "/Birchenz-Martín-CV.pdf",
