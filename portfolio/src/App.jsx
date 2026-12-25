@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import HomePage from "./pages/HomePage";
 import PortfolioHome from "./pages/PortfolioHome";
 import LegalPage from "./pages/LegalPage";
 import LoginPage from "./pages/LoginPage";
@@ -30,7 +31,8 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Rutas Públicas */}
-          <Route path="/" element={<PortfolioHome />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/portfolio" element={<PortfolioHome />} />
           <Route
             path="/privacy-policy"
             element={<LegalPage docKey="privacy" />}
