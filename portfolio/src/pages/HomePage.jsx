@@ -5,8 +5,8 @@ import "./home.css";
 
 const WHATSAPP = "https://wa.me/5491176850348";
 const EMAIL = "mailto:msoftwareb@gmail.com";
-// Cuando tengas el canal, poné acá su dirección y aparece en el footer.
-const YOUTUBE = null;
+const YOUTUBE = "https://www.youtube.com/@MBSoftware-b1r";
+const INSTAGRAM = "https://www.instagram.com/mb_software_/";
 
 // video: ruta a un clip corto en /public/videos (mp4, sin sonido, en loop)
 // que se ve a la izquierda del panel. Al lado va un .jpg con el mismo nombre
@@ -308,11 +308,8 @@ export default function HomePage() {
               <a href="#como">Cómo trabajamos</a>
               <a href="#preguntas">Preguntas frecuentes</a>
               <a href="#contacto">Pedí una demo</a>
-              {YOUTUBE ? (
-                <a href={YOUTUBE} target="_blank" rel="noreferrer">Canal de YouTube</a>
-              ) : (
-                <span>Canal de YouTube · próximamente</span>
-              )}
+              <a href={YOUTUBE} target="_blank" rel="noreferrer">Canal de YouTube</a>
+              <a href={INSTAGRAM} target="_blank" rel="noreferrer">Instagram</a>
             </div>
             <div>
               <h3>Contacto</h3>
