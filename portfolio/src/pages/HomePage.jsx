@@ -4,7 +4,7 @@ import { panels } from "../components/home/SistemaPanels";
 import "./home.css";
 
 const WHATSAPP = "https://wa.me/5491176850348";
-const EMAIL = "mailto:birchenzmartin@gmail.com";
+const EMAIL = "mailto:msoftwareb@gmail.com";
 // Cuando tengas el canal, poné acá su dirección y aparece en el footer.
 const YOUTUBE = null;
 
@@ -17,7 +17,7 @@ const sistemas = [
   { id: "depor", nombre: "Club Deportivo Nogoyá", rubro: "Web de club", demo: "https://depor-git-main-birchenz.vercel.app/", video: null, youtube: null },
   { id: "nudo", nombre: "Nüdo", rubro: "Tienda online", demo: "https://nudo.mbsoftware.com.ar", video: null, youtube: null },
   { id: "ecom", nombre: "E-commerce MT", rubro: "Comercios", demo: "https://ecommerce.mbsoftware.com.ar/t/demo", video: null, youtube: null },
-  { id: "gestocar", nombre: "GestoCar", rubro: "Talleres", demo: "https://gestocar.mbsoftware.com.ar/login", video: "/videos/gestocar.mp4", youtube: null },
+  { id: "gestocar", nombre: "GestoCar", rubro: "Talleres", demo: "https://gestocar.mbsoftware.com.ar/", video: "/videos/gestocar.mp4", youtube: null },
   { id: "mayorista", nombre: "GestorMayorista", rubro: "Distribuidoras", demo: "https://gestormayorista.mbsoftware.com.ar/", video: "/videos/mayorista.mp4", youtube: null },
   { id: "agro", nombre: "Agro Gestión", rubro: "Campo", demo: "https://agrogestion.mbsoftware.com.ar", video: null, youtube: null },
   { id: "bot", nombre: "Asistente de WhatsApp", rubro: "Todos los rubros", demo: null, video: null, youtube: null },
@@ -317,7 +317,7 @@ export default function HomePage() {
             <div>
               <h3>Contacto</h3>
               <a href={WHATSAPP}>WhatsApp +54 9 11 7685-0348</a>
-              <a href={EMAIL}>birchenzmartin@gmail.com</a>
+              <a href={EMAIL}>msoftwareb@gmail.com</a>
               <span className="mbh-horario">
                 <span className="mbh-dot-static" />
                 Lunes a viernes, 9 a 18 h

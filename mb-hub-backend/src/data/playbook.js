@@ -11,7 +11,7 @@ export const playbookData = {
     {
       vertical: "Talleres Mecánicos y Rectificadoras",
       apertura:
-        "Hola [Nombre], soy Martín de MB Software. Armamos GestorCar para talleres: cargás la orden por patente, el cliente consulta el estado desde el celular y cerrás la caja diaria con saldos pendientes claros. ¿Te muestro en 2 minutos cómo funciona?",
+        "Hola [Nombre], soy Martín de MB Software. Armamos GestoCar para talleres: cargás la orden por patente, el cliente consulta el estado desde el celular y cerrás la caja diaria con saldos pendientes claros. ¿Te muestro en 2 minutos cómo funciona?",
       dolor:
         "Presupuestos perdidos en papel, clientes llamando todo el día para preguntar si está el auto y cuentas corrientes sin cobrar.",
     },

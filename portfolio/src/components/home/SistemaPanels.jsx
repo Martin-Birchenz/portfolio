@@ -120,7 +120,7 @@ export const panels = {
 <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.1em", textTransform: "uppercase", color: "#92400e" }}>Talleres mecánicos</span>
 <h3 style={{ margin: "0", fontSize: "26px", fontWeight: "800", letterSpacing: "-0.02em" }}>GestoCar</h3>
 <p style={{ margin: "0", fontSize: "15px", lineHeight: "1.55", color: "#57534e", flexGrow: "1" }}>Órdenes por patente, presupuestos, repuestos y caja. El cliente consulta el estado de su auto.</p>
-<a href="https://gestocar.mbsoftware.com.ar/login" style={{ alignSelf: "flex-start", marginTop: "8px", background: "#f59e0b", color: "#1c1917", border: "2px solid #1c1917", fontWeight: "800", fontSize: "14px", padding: "10px 16px", borderRadius: "10px" }}>Ver el sistema</a>
+<a href="https://gestocar.mbsoftware.com.ar/" style={{ alignSelf: "flex-start", marginTop: "8px", background: "#f59e0b", color: "#1c1917", border: "2px solid #1c1917", fontWeight: "800", fontSize: "14px", padding: "10px 16px", borderRadius: "10px" }}>Ver el sistema</a>
 </div>
 </article>
   ),
